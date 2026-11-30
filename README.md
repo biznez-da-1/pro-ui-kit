@@ -96,3 +96,8 @@ Bug fixes, improvements, and new components are welcome. Please keep changes foc
 ## License
 
 No license file has been verified in this repository. Confirm licensing before redistributing or using the components in a project that requires explicit license terms.
+
+
+## Paid-product release preparation
+
+Before enabling paid sales, complete the [Release Readiness Checklist](docs/RELEASE-READINESS.md). It covers the distributable package, license, checkout, secure delivery, and release QA.
