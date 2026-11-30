@@ -101,7 +101,7 @@ try {
   await page.getByText("Characters: 5").waitFor();
 
   // Toast notification announces status and can be dismissed.
-  await page.getByRole("button", { name: "Toast", exact: true }).click();
+  await page.locator("#component-toast").getByRole("button", { name: "Show Toast" }).click();
   const toast = page.getByRole("status").filter({ hasText: "Your action was completed." });
   await toast.waitFor();
   await toast.getByRole("button", { name: "Close notification" }).click();
