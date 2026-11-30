@@ -30,6 +30,7 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const sheetId = React.useId();
   const sheetRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -89,8 +90,8 @@ export function Sheet({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "sheet-title" : undefined}
-      aria-describedby={description ? "sheet-description" : undefined}
+      aria-labelledby={title ? `${sheetId}-title` : undefined}
+      aria-describedby={description ? `${sheetId}-description` : undefined}
     >
       <button
         type="button"
@@ -122,7 +123,7 @@ export function Sheet({
           <div className="mb-6 pr-10">
             {title && (
               <h2
-                id="sheet-title"
+                id={`${sheetId}-title`}
                 className="text-xl font-semibold text-white"
               >
                 {title}
@@ -131,7 +132,7 @@ export function Sheet({
 
             {description && (
               <p
-                id="sheet-description"
+                id={`${sheetId}-description`}
                 className="mt-2 text-sm leading-6 text-neutral-400"
               >
                 {description}
