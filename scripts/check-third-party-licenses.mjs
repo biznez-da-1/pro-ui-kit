@@ -50,7 +50,8 @@ entries.sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b
 const unresolved = entries.filter(entry => entry.error);
 const outputDir = path.join(root, "dist");
 fs.mkdirSync(outputDir, { recursive: true });
-const outputPath = path.join(outputDir, "third-party-license-inventory.json");
+const outputPath = path.resolve(root, process.argv[2] ?? path.join("dist", "third-party-license-inventory.json"));
+fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 fs.writeFileSync(outputPath, JSON.stringify({
   generatedAt: new Date().toISOString(),
   packageLockVersion: lock.lockfileVersion,
