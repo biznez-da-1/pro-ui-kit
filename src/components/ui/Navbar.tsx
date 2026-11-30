@@ -20,9 +20,11 @@ export function Navbar({
   className,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const mobileMenuId = React.useId();
 
   return (
     <nav
+      aria-label="Primary navigation"
       className={cn(
         "relative border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-xl",
         className,
@@ -53,6 +55,7 @@ export function Navbar({
               : "Open navigation menu"
           }
           aria-expanded={mobileOpen}
+          aria-controls={mobileMenuId}
           onClick={() => setMobileOpen((open) => !open)}
           className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-neutral-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
         >
@@ -71,7 +74,10 @@ export function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-neutral-800 px-4 py-4 md:hidden">
+        <div
+          id={mobileMenuId}
+          className="border-t border-neutral-800 px-4 py-4 md:hidden"
+        >
           <div className="flex flex-col gap-2">
             {mobileMenu ?? children}
           </div>
