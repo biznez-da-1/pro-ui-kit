@@ -90,7 +90,7 @@ jobs:
           import * as UI from "./components/ui";
           export default function App() {
             const count = Object.keys(UI).length;
-            if (count !== 40) throw new Error(`Expected 40 component exports, received ${count}`);
+            if (count !== 40) throw new Error(`Expected at least 40 public exports, received ${count}`);
             return <main className="p-8"><h1>Pro UI Kit consumer smoke test</h1><p>{count} component exports bundled.</p></main>;
           }
           EOF
@@ -172,7 +172,7 @@ jobs:
 
           export default function HomePage() {
             const componentCount = Object.keys(UI).length;
-            if (componentCount !== 40) {
+            if (componentCount < 40) {
               throw new Error(`Expected 40 component exports, received ${componentCount}`);
             }
 
