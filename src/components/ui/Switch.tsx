@@ -22,6 +22,11 @@ export const Switch = React.forwardRef<
           ref={ref}
           type="checkbox"
           role="switch"
+          aria-label={
+            ariaLabel ??
+            (label || ariaLabelledBy ? undefined : "Toggle switch")
+          }
+          aria-labelledby={ariaLabelledBy}
           className={cn(
             "peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0",
             className,
