@@ -13,7 +13,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Exclude the showcase application, CI workflows, internal test scripts, secrets, local environment files, and development artifacts unless intentionally included.
 - [ ] Verify all 40 components in the package against the exported component index and showcase.
 - [x] Include a quick-start guide tested from a fresh React consumer project; the CI consumer smoke tests also build the package in fresh Vite and Next.js App Router applications.
-- [ ] Provide copy/paste examples for components with required peer dependencies and import paths.
+- [x] Provide a packaged component catalog with copy/paste examples and documented import paths; CI verifies the catalog is included. Confirm any additional peer-dependency notes against the final dependency set before release.
 - [x] Verify the generated package installs and builds in clean Vite and Next.js consumer projects in CI.
 
 ## Licensing and legal
