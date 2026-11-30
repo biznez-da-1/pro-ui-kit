@@ -11,6 +11,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <input
         ref={ref}
+        aria-invalid={error || undefined}
         className={cn(
           "flex h-10 w-full rounded-xl border bg-neutral-950 px-3 py-2 text-sm text-white",
           "placeholder:text-neutral-500",
