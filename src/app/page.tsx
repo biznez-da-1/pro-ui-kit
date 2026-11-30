@@ -975,11 +975,11 @@ export function Example() {
         return (
           <div className="flex flex-wrap items-center gap-3">
             <code className="rounded-lg border border-white/10 bg-black/30 px-4 py-3 text-sm text-zinc-300">
-              npm install pro-ui-kit
+              npm install clsx tailwind-merge framer-motion lucide-react && npm install -D tailwindcss postcss autoprefixer
             </code>
             <CopyButton
               value="npm install pro-ui-kit"
-              label="Copy command"
+              label="Copy dependencies"
             />
           </div>
         );
