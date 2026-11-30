@@ -32,6 +32,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Production build
         run: npm run build
+      - name: Validate package generator syntax
+        run: node --check scripts/build-product-package.mjs
       - name: Generate customer source package
         run: npm run product:package
       - name: Install and type-check generated package
