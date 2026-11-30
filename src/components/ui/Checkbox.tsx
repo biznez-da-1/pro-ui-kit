@@ -50,17 +50,11 @@ export const Checkbox = React.forwardRef<
             peer-focus-visible:ring-offset-neutral-950
             peer-disabled:cursor-not-allowed
             peer-disabled:opacity-50
+            peer-checked:[&>svg]:opacity-100
           "
         >
           <Check
-            className="
-              h-3.5
-              w-3.5
-              text-white
-              opacity-0
-              transition-opacity
-              peer-checked:opacity-100
-            "
+            className="h-3.5 w-3.5 text-white opacity-0 transition-opacity"
             aria-hidden="true"
           />
         </span>
