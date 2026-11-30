@@ -5,7 +5,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 ## Product package
 - [ ] Build a clean, versioned ZIP that includes only customer-facing component source, shared utilities, required config examples, and documentation.
 - [ ] Exclude the showcase application, CI workflows, internal test scripts, secrets, local environment files, and development artifacts unless intentionally included.
-- [ ] Verify all 41 components in the package against the exported component index and showcase.
+- [ ] Verify all 40 components in the package against the exported component index and showcase.
 - [ ] Include a quick-start guide tested from a fresh Next.js project.
 - [ ] Provide copy/paste examples for components with required peer dependencies and import paths.
 - [ ] Verify the package installs/builds in a clean consumer project.
