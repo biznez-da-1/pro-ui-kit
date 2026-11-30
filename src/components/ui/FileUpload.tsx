@@ -104,7 +104,7 @@ export function FileUpload({
           Drop files here or click to browse
         </p>
 
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-400">
           {accept
             ? `Accepted: ${accept}`
             : "Select a file from your device"}
@@ -123,7 +123,7 @@ export function FileUpload({
                   {file.name}
                 </p>
 
-                <p className="mt-0.5 text-xs text-neutral-500">
+                <p className="mt-0.5 text-xs text-neutral-400">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
@@ -132,7 +132,7 @@ export function FileUpload({
                 type="button"
                 onClick={() => removeFile(index)}
                 aria-label={`Remove ${file.name}`}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

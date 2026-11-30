@@ -56,7 +56,7 @@ export function PricingCard({
           </span>
 
           {period && (
-            <span className="text-sm text-neutral-500">
+            <span className="text-sm text-neutral-400">
               {period}
             </span>
           )}

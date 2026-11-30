@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 export interface PopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Pass one interactive element (such as Button) or plain text as the trigger. */
   trigger: React.ReactNode;
   children: React.ReactNode;
   align?: "left" | "center" | "right";
@@ -49,21 +50,62 @@ export function Popover({
     };
   }, [open, onOpenChange]);
 
+  const triggerElement =
+    React.isValidElement<React.HTMLAttributes<HTMLElement>>(trigger) &&
+    trigger.type !== React.Fragment
+      ? (() => {
+          const isNativeInteractive =
+            typeof trigger.type === "string" &&
+            ["a", "button", "input", "select", "summary", "textarea"].includes(
+              trigger.type,
+            );
+          const needsButtonSemantics =
+            typeof trigger.type === "string" && !isNativeInteractive;
+          const originalOnClick = trigger.props.onClick;
+          const originalOnKeyDown = trigger.props.onKeyDown;
+
+          return React.cloneElement(trigger, {
+            "aria-haspopup": "dialog",
+            "aria-expanded": open,
+            ...(needsButtonSemantics
+              ? {
+                  role: "button",
+                  tabIndex: trigger.props.tabIndex ?? 0,
+                  onKeyDown: (event) => {
+                    originalOnKeyDown?.(event);
+
+                    if (event.defaultPrevented) return;
+
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onOpenChange(!open);
+                    }
+                  },
+                }
+              : {}),
+            onClick: (event) => {
+              originalOnClick?.(event);
+
+              if (!event.defaultPrevented) {
+                onOpenChange(!open);
+              }
+            },
+          });
+        })()
+      : (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => onOpenChange(!open)}
+          >
+            {trigger}
+          </button>
+        );
+
   return (
     <div ref={containerRef} className="relative inline-block">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onOpenChange(!open)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onOpenChange(!open);
-          }
-        }}
-      >
-        {trigger}
-      </div>
+      {triggerElement}
 
       {open && (
         <div

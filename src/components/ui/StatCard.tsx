@@ -42,7 +42,7 @@ export function StatCard({
           </p>
 
           {description && (
-            <p className="mt-2 text-sm text-neutral-500">
+            <p className="mt-2 text-sm text-neutral-400">
               {description}
             </p>
           )}
@@ -81,7 +81,7 @@ export function StatCard({
           </span>
 
           {trendLabel && (
-            <span className="text-neutral-500">
+            <span className="text-neutral-400">
               {trendLabel}
             </span>
           )}

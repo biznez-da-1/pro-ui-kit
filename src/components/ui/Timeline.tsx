@@ -69,7 +69,7 @@ export function Timeline({
                 </h3>
 
                 {item.date && (
-                  <time className="text-xs text-neutral-500">
+                  <time className="text-xs text-neutral-400">
                     {item.date}
                   </time>
                 )}

@@ -49,7 +49,7 @@ export function ActivityFeed({
                 {item.title}
               </p>
 
-              <time className="shrink-0 text-xs text-neutral-500">
+              <time className="shrink-0 text-xs text-neutral-400">
                 {item.timestamp}
               </time>
             </div>
