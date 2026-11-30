@@ -53,3 +53,11 @@ The CI workflow runs `scripts/check-third-party-licenses.mjs` against the instal
 - [TypeScript project](https://github.com/microsoft/TypeScript) — Apache-2.0.
 
 This document is an engineering inventory, not legal advice or a representation that all rights have been cleared.
+
+## Repository history review — 2026-11-30
+
+- The repository's first Git commit is `b3698c232a841f4cb1a3f3066bf15eaddb125356` (2026-10-08), authored in Git metadata by `Biznez-Da-1`, with no parent commit.
+- That initial snapshot adds the 40 files under `src/components/ui` together with the showcase application in one root commit; the current Git history therefore has no earlier component-by-component provenance to inspect.
+- The initial README identifies the app scaffold as a project bootstrapped with `create-next-app`. This supports that the application shell began from the standard Next.js starter, while the 40 UI component files were present in the first recorded project snapshot.
+- No third-party UI kit is identified in that initial README or package manifest. The manifest does include third-party runtime libraries (React, clsx, tailwind-merge, Framer Motion, and lucide-react), which remain subject to the dependency and notice review above.
+- This is repository-history evidence, not independent proof of authorship or a scan proving that no component source resembles or derives from external examples. Owner confirmation and review of any source material outside Git are still required.
