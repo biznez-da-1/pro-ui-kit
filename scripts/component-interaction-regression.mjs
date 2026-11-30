@@ -212,7 +212,7 @@ try {
   await page.getByText("Activity content is active.").waitFor();
 
   // SearchInput clear action updates the controlled field.
-  const searchInput = page.getByPlaceholder("Search all 41 components...");
+  const searchInput = page.getByPlaceholder("Search all 40 components...");
   await searchInput.fill("Tabs");
   await page.locator("#component-searchinput").getByRole("button", { name: "Clear search" }).click();
   if (await searchInput.inputValue() !== "") {
