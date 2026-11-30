@@ -54,7 +54,12 @@ export function Dialog({
     const getFocusableElements = () =>
       dialog
         ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-          .filter((element) => element.getAttribute("aria-hidden") !== "true")
+          .filter(
+          (element) =>
+            element.getAttribute("aria-hidden") !== "true" &&
+            !element.closest('[aria-hidden="true"]') &&
+            element.getClientRects().length > 0,
+        )
         : [];
 
     const focusInitialElement = () => {
@@ -82,10 +87,19 @@ export function Dialog({
       const last = focusable[focusable.length - 1];
       const activeElement = document.activeElement;
 
-      if (event.shiftKey && (activeElement === first || activeElement === dialog)) {
+      const focusIsOutsideDialog =
+        !(activeElement instanceof Node) || !dialog?.contains(activeElement);
+
+      if (
+        event.shiftKey &&
+        (activeElement === first || activeElement === dialog || focusIsOutsideDialog)
+      ) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && activeElement === last) {
+      } else if (
+        !event.shiftKey &&
+        (activeElement === last || focusIsOutsideDialog)
+      ) {
         event.preventDefault();
         first.focus();
       }
