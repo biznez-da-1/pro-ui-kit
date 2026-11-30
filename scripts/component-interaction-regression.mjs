@@ -107,6 +107,46 @@ try {
   await toast.getByRole("button", { name: "Close notification" }).click();
   await toast.waitFor({ state: "detached" });
 
+  // Accordion expands and collapses its selected item.
+  const accordion = page.locator("#component-accordion");
+  await accordion.getByRole("button", { name: "Can I use it commercially?" }).click();
+  await accordion.getByText("The final product license will define commercial usage rights.").waitFor();
+
+  // Stepper advances and returns to the previous step.
+  const stepper = page.locator("#component-stepper");
+  await stepper.getByRole("button", { name: "Next" }).click();
+  await stepper.getByText("Step 3 of 4").waitFor();
+  await stepper.getByRole("button", { name: "Previous" }).click();
+  await stepper.getByText("Step 2 of 4").waitFor();
+
+  // Sheet opens and closes from its action.
+  const sheetSection = page.locator("#component-sheet");
+  await sheetSection.getByRole("button", { name: "Open Sheet" }).click();
+  const sheet = page.getByRole("dialog", { name: "Component settings" });
+  await sheet.waitFor();
+  await sheet.getByRole("button", { name: "Save changes" }).click();
+  await sheet.waitFor({ state: "detached" });
+
+  // Tooltip appears on pointer hover.
+  const tooltipTrigger = page.locator("#component-tooltip").getByRole("button", { name: "Hover me" });
+  await tooltipTrigger.hover();
+  await page.getByRole("tooltip").filter({ hasText: "This is a helpful tooltip." }).waitFor();
+
+  // FilterBar updates and clears its selected filter.
+  const filterBar = page.locator("#component-filterbar");
+  await filterBar.getByRole("combobox", { name: "Filter" }).selectOption("active");
+  await filterBar.getByText("Current filter: active").waitFor();
+  await filterBar.getByRole("button", { name: "Clear" }).click();
+  await filterBar.getByText("Current filter: all").waitFor();
+
+  // FileUpload accepts an allowed SVG and reports the selected file.
+  await page.locator("#component-fileupload input[type="file"]").setInputFiles({
+    name: "test.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'),
+  });
+  await page.getByText("1 file(s) selected: test.svg").waitFor();
+
   // Tabs switch the visible panel.
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
@@ -117,6 +157,21 @@ try {
   await page.getByText("Popover", { exact: true }).first().waitFor();
   await filter.fill("");
   await page.getByText("DropdownMenu", { exact: true }).first().waitFor();
+
+  // Mobile navigation remains usable and the page has no horizontal overflow.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: /Build faster/i }).waitFor();
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  if (hasHorizontalOverflow) {
+    throw new Error("Homepage has horizontal overflow at 390px viewport width");
+  }
+  const mobileNavbar = page.locator("#component-navbar");
+  await mobileNavbar.getByRole("button", { name: "Open navigation menu" }).click();
+  await mobileNavbar.getByText("Documentation", { exact: true }).waitFor();
+  await mobileNavbar.getByRole("button", { name: "Close navigation menu" }).click();
 
   const hydrationErrors = runtimeErrors.filter((message) =>
     /hydration|react error #418|error #418/i.test(message),
@@ -136,6 +191,9 @@ try {
       "command menu supports keyboard navigation and selection",
       "checkbox, switch, radio, select, slider, and textarea update",
       "toast announces and dismisses",
+      "accordion, stepper, sheet, and tooltip work",
+      "filter bar and file upload update",
+      "mobile navbar opens and closes without horizontal overflow",
       "tabs switch",
       "component search filters and clears",
       "no React hydration error #418",
