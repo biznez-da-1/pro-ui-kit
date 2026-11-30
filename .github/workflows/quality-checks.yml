@@ -2,11 +2,6 @@ name: Quality checks
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
-      - "audit/**"
-      - "docs/**"
 
 permissions:
   contents: read
