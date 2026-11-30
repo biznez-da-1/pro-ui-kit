@@ -24,43 +24,44 @@ export function FileUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [files, setFiles] = React.useState<File[]>([]);
   const [dragging, setDragging] = React.useState(false);
+  const [error, setError] = React.useState("");
 
   const processFiles = (incoming: File[]) => {
-    const filtered = maxSize
+    const rejected = maxSize
+      ? incoming.filter((file) => file.size > maxSize)
+      : [];
+    const accepted = maxSize
       ? incoming.filter((file) => file.size <= maxSize)
       : incoming;
 
+    setError(
+      rejected.length > 0
+        ? `${rejected.length} file(s) were skipped because they exceed the ${(maxSize! / 1024 / 1024).toFixed(1)} MB size limit.`
+        : "",
+    );
+
     const nextFiles = multiple
-      ? [...files, ...filtered]
-      : filtered.slice(0, 1);
+      ? [...files, ...accepted]
+      : accepted.slice(0, 1);
 
     setFiles(nextFiles);
     onFilesChange?.(nextFiles);
   };
 
   const removeFile = (index: number) => {
-    const nextFiles = files.filter(
-      (_, fileIndex) => fileIndex !== index,
-    );
-
+    const nextFiles = files.filter((_, fileIndex) => fileIndex !== index);
     setFiles(nextFiles);
     onFilesChange?.(nextFiles);
   };
 
-  const handleInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     processFiles(Array.from(event.target.files ?? []));
     event.target.value = "";
   };
 
-  const handleDrop = (
-    event: React.DragEvent<HTMLDivElement>,
-  ) => {
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-
     if (disabled) return;
-
     setDragging(false);
     processFiles(Array.from(event.dataTransfer.files));
   };
@@ -72,33 +73,23 @@ export function FileUpload({
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled}
         onClick={() => {
-          if (!disabled) {
-            inputRef.current?.click();
-          }
+          if (!disabled) inputRef.current?.click();
         }}
         onKeyDown={(event) => {
-          if (
-            !disabled &&
-            (event.key === "Enter" || event.key === " ")
-          ) {
+          if (!disabled && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             inputRef.current?.click();
           }
         }}
         onDragOver={(event) => {
           event.preventDefault();
-
-          if (!disabled) {
-            setDragging(true);
-          }
+          if (!disabled) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
           "flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors",
-          dragging
-            ? "border-indigo-500 bg-indigo-500/10"
-            : "border-neutral-800 bg-neutral-950 hover:border-neutral-700 hover:bg-neutral-900/50",
+          dragging ? "border-indigo-500 bg-indigo-500/10" : "border-neutral-800 bg-neutral-950 hover:border-neutral-700 hover:bg-neutral-900/50",
           disabled && "cursor-not-allowed opacity-50",
         )}
       >
@@ -109,23 +100,21 @@ export function FileUpload({
           multiple={multiple}
           disabled={disabled}
           onChange={handleInputChange}
-          className="hidden"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Choose files to upload"
         />
 
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-neutral-400">
           <Upload className="h-5 w-5" aria-hidden="true" />
         </div>
-
-        <p className="mt-4 text-sm font-medium text-white">
-          Drop files here or click to browse
-        </p>
-
+        <p className="mt-4 text-sm font-medium text-white">Drop files here or click to browse</p>
         <p className="mt-1 text-xs text-neutral-500">
-          {accept
-            ? `Accepted: ${accept}`
-            : "Select a file from your device"}
+          {accept ? `Accepted: ${accept}` : "Select a file from your device"}
         </p>
       </div>
+
+      {error && <p role="status" aria-live="polite" className="mt-2 text-sm text-red-400">{error}</p>}
 
       {files.length > 0 && (
         <div className="mt-3 space-y-2">
@@ -135,15 +124,9 @@ export function FileUpload({
               className="flex items-center gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-3"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-neutral-200">
-                  {file.name}
-                </p>
-
-                <p className="mt-0.5 text-xs text-neutral-500">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
+                <p className="truncate text-sm font-medium text-neutral-200">{file.name}</p>
+                <p className="mt-0.5 text-xs text-neutral-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
               </div>
-
               <button
                 type="button"
                 onClick={() => removeFile(index)}
