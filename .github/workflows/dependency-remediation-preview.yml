@@ -26,6 +26,7 @@ jobs:
         run: npm ci
       - name: Apply non-breaking audit fixes
         run: npm audit fix
+        continue-on-error: true
       - name: Align Next.js ESLint config with Next.js 16
         run: npm install --package-lock-only --ignore-scripts --save-dev eslint-config-next@16.4.6 eslint@^9
       - name: Install candidate dependency tree
