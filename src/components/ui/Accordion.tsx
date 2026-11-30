@@ -26,8 +26,10 @@ export function Accordion({
   className,
 }: AccordionProps) {
   const generatedId = React.useId();
-  const getTriggerId = (id: string) => `${generatedId}-accordion-trigger-${id}`;
-  const getPanelId = (id: string) => `${generatedId}-accordion-panel-${id}`;
+  const getTriggerId = (id: string) =>
+    `${generatedId}-accordion-trigger-${encodeURIComponent(id)}`;
+  const getPanelId = (id: string) =>
+    `${generatedId}-accordion-panel-${encodeURIComponent(id)}`;
 
   const [open, setOpen] = React.useState<Set<string>>(() => {
     if (defaultValue == null) {
