@@ -124,6 +124,10 @@ const componentGroups = [
     ],
   },
   {
+    name: "Commerce",
+    items: ["PricingCard"],
+  },
+  {
     name: "Utilities",
     items: [
       "Avatar",
@@ -1341,6 +1345,7 @@ export function Example() {
                     Kbd: "Keyboard shortcut presentation.",
                     SearchInput: "Search field with clear behavior.",
                     CommandMenu: "Keyboard-friendly command launcher.",
+                    PricingCard: "Pricing plan card with feature list and optional action.",
                   };
 
                   return (
