@@ -62,12 +62,16 @@ export function Popover({
     "aria-expanded": open,
     "aria-controls": popoverId,
     onClick: (event: React.MouseEvent<HTMLElement>) => {
-      const original = (trigger as React.ReactElement<any>).props?.onClick;
+      const original = (
+        trigger as React.ReactElement<React.HTMLAttributes<HTMLElement>>
+      ).props.onClick;
       original?.(event);
       if (!event.defaultPrevented) onOpenChange(!open);
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
-      const original = (trigger as React.ReactElement<any>).props?.onKeyDown;
+      const original = (
+        trigger as React.ReactElement<React.HTMLAttributes<HTMLElement>>
+      ).props.onKeyDown;
       original?.(event);
       if (event.defaultPrevented) return;
 
@@ -90,26 +94,26 @@ export function Popover({
   };
 
   const canCloneTrigger =
-    React.isValidElement(trigger) && trigger.type !== React.Fragment;
+    React.isValidElement<React.HTMLAttributes<HTMLElement>>(trigger) &&
+    trigger.type !== React.Fragment;
 
   const renderedTrigger = canCloneTrigger
-    ? React.cloneElement(trigger as React.ReactElement<any>, {
-        ...triggerProps,
-        role:
-          (trigger as React.ReactElement<any>).props?.role ??
-          (["button", "a"].includes(
-            String((trigger as React.ReactElement<any>).type),
-          )
-            ? undefined
-            : "button"),
-        tabIndex:
-          (trigger as React.ReactElement<any>).props?.tabIndex ??
-          (["button", "a"].includes(
-            String((trigger as React.ReactElement<any>).type),
-          )
-            ? undefined
-            : 0),
-      })
+    ? React.cloneElement(
+        trigger as React.ReactElement<React.HTMLAttributes<HTMLElement>>,
+        {
+          ...triggerProps,
+          role:
+            (trigger as React.ReactElement<React.HTMLAttributes<HTMLElement>>)
+              .props.role ??
+            (["button", "a"].includes(String(trigger.type))
+              ? undefined
+              : "button"),
+          tabIndex:
+            (trigger as React.ReactElement<React.HTMLAttributes<HTMLElement>>)
+              .props.tabIndex ??
+            (["button", "a"].includes(String(trigger.type)) ? undefined : 0),
+        },
+      )
     : (
       <button
         type="button"
