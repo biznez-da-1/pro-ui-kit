@@ -78,7 +78,28 @@ fs.writeFileSync(path.join(output, "tsconfig.json"), JSON.stringify({
   include: ["src/**/*.ts", "src/**/*.tsx"]
 }, null, 2) + "\n");
 
-fs.writeFileSync(path.join(output, "tailwind.config.js"), `/** @type {import("tailwindcss").Config} */\nmodule.exports = {\n  content: ["./src/**/*.{js,ts,jsx,tsx}"],\n  theme: { extend: {} },\n  plugins: [],\n};\n`);\nfs.writeFileSync(path.join(output, "postcss.config.mjs"), `export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n`);\nconst stylesTarget = path.join(output, "src", "styles");\nfs.mkdirSync(stylesTarget, { recursive: true });\nfs.writeFileSync(path.join(stylesTarget, "tailwind.css"), `@tailwind base;\n@tailwind components;\n@tailwind utilities;\n`);\n\nfs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
+fs.writeFileSync(path.join(output, "tailwind.config.js"), `/** @type {import("tailwindcss").Config} */
+module.exports = {
+  content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  theme: { extend: {} },
+  plugins: [],
+};
+`);
+fs.writeFileSync(path.join(output, "postcss.config.mjs"), `export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+`);
+const stylesTarget = path.join(output, "src", "styles");
+fs.mkdirSync(stylesTarget, { recursive: true });
+fs.writeFileSync(path.join(stylesTarget, "tailwind.css"), `@tailwind base;
+@tailwind components;
+@tailwind utilities;
+`);
+
+fs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
 
 This is an editable React component source bundle. It is not a published npm package.
 
