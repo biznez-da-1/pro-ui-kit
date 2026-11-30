@@ -106,7 +106,7 @@ try {
   await page.getByText("State: unchecked").waitFor();
   await checkboxLabel.click();
   await page.getByText("State: checked").waitFor();
-  const checkboxCheckmark = page.locator("#component-checkbox input[type=checkbox]").locator("xpath=../following-sibling::span//svg");
+  const checkboxCheckmark = page.locator("#component-checkbox svg").first;
   if (await checkboxCheckmark.evaluate((element) => getComputedStyle(element).opacity) !== "1") {
     throw new Error("Checkbox checkmark did not become visible when checked");
   }
