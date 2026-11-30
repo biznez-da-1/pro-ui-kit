@@ -9,6 +9,9 @@ pro-ui-kit-v1/
   README.md
   LICENSE-COMMERCIAL.txt
   package.json
+  tailwind.config.js
+  postcss.config.mjs
+  src/styles/tailwind.css
   components/
     ui/
       [selected component source files]
@@ -28,6 +31,7 @@ pro-ui-kit-v1/
 - Include editable TypeScript/React source, not compiled opaque binaries.
 - Include only the shared helpers needed by the included components.
 - Preserve the source components' dependencies and import paths, and document each required dependency.
+- Include Tailwind v3/PostCSS configuration examples and a CSS entry file; buyers must merge config into existing projects rather than overwrite it.
 - Use a customer-friendly package alias or relative imports that do not require the original repository's Next.js alias.
 - Do not include the Next.js showcase app, server routes, CI workflows, internal test scripts, environment files, tokens, or secrets.
 - Never include payment code or customer records in the component ZIP.
