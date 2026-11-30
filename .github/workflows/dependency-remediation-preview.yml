@@ -61,7 +61,7 @@ jobs:
           fi
       - name: Capture fix preview summary
         run: |
-          node -e "const a=require('./audit-after.json'); const v=a.metadata?.vulnerabilities||{}; console.log('Post-fix audit: '+JSON.stringify(v))" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const a=require('./audit-after.json'); const v=a.metadata?.vulnerabilities||{}; console.log('Verified final audit: '+JSON.stringify(v))" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload validated dependency report
         uses: actions/upload-artifact@v4
         with:
