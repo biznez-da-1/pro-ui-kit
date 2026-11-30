@@ -74,6 +74,12 @@ jobs:
           cat /tmp/pro-ui-kit-server.log
           exit 1
 
+      - name: Verify SEO metadata
+        run: |
+          html=$(curl --fail --silent http://127.0.0.1:3000/)
+          echo "$html" | grep -F '<title>Pro UI Kit | Production-Ready React Components</title>'
+          echo "$html" | grep -F 'name="description"'
+
       - name: Run production interaction and hydration checks
         run: node scripts/component-interaction-regression.mjs
         env:
