@@ -7,9 +7,6 @@ on:
       - "src/components/ui/CommandMenu.tsx"
       - "src/components/ui/Tooltip.tsx"
       - ".github/workflows/interactive-components-checks.yml"
-  push:
-    branches:
-      - "audit/interactive-components-batch-3"
 
 permissions:
   contents: read
