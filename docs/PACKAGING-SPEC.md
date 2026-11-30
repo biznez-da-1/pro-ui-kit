@@ -47,7 +47,8 @@ pro-ui-kit-v1/
 
 ## Release identity
 - Product name: Pro UI Kit
-- Proposed price: USD $49 (price is a target; no checkout is currently verified)
+- Introductory price direction: USD $39 one-time for the first 100 customers; planned standard price USD $79 one-time afterward.
+- Pricing is not a live offer; checkout is not currently verified.
 - Package version: set only when a package build and clean-install test are complete
 - Commercial license: must be approved and included before distribution
 
