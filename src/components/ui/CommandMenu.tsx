@@ -34,6 +34,14 @@ function CommandMenuContent({
 }: Omit<CommandMenuProps, "open">) {
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    return () => previousFocus?.focus?.();
+  }, []);
 
   const filtered = items.filter((item) => {
     const search = query.toLowerCase();
@@ -46,6 +54,23 @@ function CommandMenuContent({
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        const focusable = Array.from(
+          panelRef.current?.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled])') ?? [],
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !panelRef.current?.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !panelRef.current?.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
       if (event.key === "Escape") {
         onClose();
         return;
@@ -64,6 +89,7 @@ function CommandMenuContent({
       }
 
       if (event.key === "Enter") {
+        if (!(event.target instanceof HTMLInputElement)) return;
         event.preventDefault();
 
         const item = filtered[activeIndex];
@@ -97,6 +123,7 @@ function CommandMenuContent({
       />
 
       <div
+        ref={panelRef}
         className={cn(
           "relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl",
           className,
@@ -109,6 +136,7 @@ function CommandMenuContent({
           />
 
           <input
+            ref={inputRef}
             autoFocus
             value={query}
             onChange={(event) => {
