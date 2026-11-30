@@ -148,17 +148,14 @@ function MenuItem({
   const handleSelect = () => {
     if (item.disabled) return;
     if (hasSubmenu) {
-      setSubmenuOpen((value) => {
-        const nextOpen = !value;
-        if (!value) {
-          requestAnimationFrame(() => {
-            submenuRef.current
-              ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
-              ?.focus();
-          });
-        }
-        return nextOpen;
-      });
+      if (!submenuOpen) {
+        requestAnimationFrame(() => {
+          submenuRef.current
+            ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+            ?.focus();
+        });
+      }
+      setSubmenuOpen((value) => !value);
       return;
     }
     item.onSelect?.();
