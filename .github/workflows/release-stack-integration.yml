@@ -23,6 +23,8 @@ jobs:
 
       - name: Integrate validated security branch in runner workspace
         run: |
+          git config user.name "Release Stack Validation"
+          git config user.email "validation@example.invalid"
           git fetch origin security/audit-fix-preview
           git merge --no-edit origin/security/audit-fix-preview
 
