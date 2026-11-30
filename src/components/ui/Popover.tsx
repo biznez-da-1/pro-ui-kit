@@ -56,6 +56,7 @@ export function Popover({
   }, [open, onOpenChange]);
 
   const triggerProps = {
+    id: triggerId,
     "data-popover-trigger": true,
     "aria-haspopup": "dialog" as const,
     "aria-expanded": open,
@@ -88,7 +89,10 @@ export function Popover({
     },
   };
 
-  const renderedTrigger = React.isValidElement(trigger)
+  const canCloneTrigger =
+    React.isValidElement(trigger) && trigger.type !== React.Fragment;
+
+  const renderedTrigger = canCloneTrigger
     ? React.cloneElement(trigger as React.ReactElement<any>, {
         ...triggerProps,
         role:
