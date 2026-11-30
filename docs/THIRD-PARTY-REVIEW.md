@@ -27,6 +27,10 @@ License labels above are based on upstream project declarations and general pack
 - No separate font or image asset files are part of the generated source package template at this point.
 - Lucide icons are consumed through the `lucide-react` package; do not copy icon source files into the package without preserving the upstream notices.
 
+## Automated inventory
+
+The CI workflow now runs `scripts/check-third-party-licenses.mjs` after `npm ci`. It reads the exact installed package versions from `package-lock.json` and each installed package manifest, records declared license metadata, repository references, and the presence of common license/notice files in `dist/third-party-license-inventory.json`, and fails when a package manifest or license declaration is missing. This includes transitive packages resolved by the lockfile. The report is a screening aid only: declared SPDX identifiers and the presence of a license file do not establish compatibility, satisfy every attribution obligation, or replace review of the actual license and notice text.
+
 ## Required before sale
 
 1. Generate the exact release archive from the final tagged commit.
