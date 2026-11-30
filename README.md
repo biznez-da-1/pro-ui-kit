@@ -2,14 +2,15 @@
 
 A reusable React component collection for building modern web interfaces. Components live in the repository as editable TypeScript/React source, so you can adapt them directly to your project instead of treating them as a black-box package.
 
-> **Project status:** This repository is currently a Next.js application containing a component collection. It is not published as an npm package. Import components from the local source tree.
+> **Project status:** This repository is a Next.js application containing a component collection. It is not published as an npm package. Import components from the local source tree.
 
 ## What's included
 
 - Reusable interface components for forms, navigation, feedback, overlays, data display, and common UI patterns.
-- TypeScript component props.
+- Typed TypeScript component props.
 - Tailwind CSS styling.
 - Shared component exports from `src/components/ui/index.ts`.
+- Accessibility and production-browser regression workflows.
 
 ## Component catalog
 
@@ -19,8 +20,8 @@ Browse the [component catalog](docs/COMPONENTS.md) for the current list, grouped
 
 ### Requirements
 
-- Node.js compatible with the Next.js version in `package.json` (use a current LTS release).
-- npm, pnpm, yarn, or another package manager; npm commands below are the baseline.
+- Node.js 22 LTS.
+- npm.
 - Git.
 
 ### Install and run
@@ -28,7 +29,7 @@ Browse the [component catalog](docs/COMPONENTS.md) for the current list, grouped
 ```bash
 git clone https://github.com/biznez-da-1/pro-ui-kit.git
 cd pro-ui-kit
-npm install
+npm ci
 npm run dev
 ```
 
@@ -88,7 +89,9 @@ Bug fixes, improvements, and new components are welcome. Please keep changes foc
 | `npm run dev` | Start the local development server |
 | `npm run build` | Build the Next.js app for production |
 | `npm run start` | Start the built app locally |
-| `npm run lint` | Run the configured lint script (may require script/tooling adjustment for the installed Next.js version) |
+| `npm run lint` | Run ESLint using the Next.js 16 flat configuration |
+| `npx tsc --noEmit` | Run the TypeScript check |
+| `npm audit --audit-level=moderate` | Check dependencies for moderate or higher vulnerabilities |
 
 ## License
 
