@@ -110,7 +110,7 @@ export function CommandMenu({
       >
         <div className="flex items-center gap-3 border-b border-neutral-800 px-4">
           <Search
-            className="h-5 w-5 shrink-0 text-neutral-500"
+            className="h-5 w-5 shrink-0 text-neutral-400"
             aria-hidden="true"
           />
 
@@ -122,10 +122,10 @@ export function CommandMenu({
               setActiveIndex(0);
             }}
             placeholder={placeholder}
-            className="h-14 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
+            className="h-14 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-400"
           />
 
-          <kbd className="hidden rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-500 sm:inline-flex">
+          <kbd className="hidden rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-400 sm:inline-flex">
             ESC
           </kbd>
         </div>
@@ -142,7 +142,7 @@ export function CommandMenu({
                 No commands found
               </p>
 
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-neutral-400">
                 Try a different search.
               </p>
             </div>
@@ -178,7 +178,7 @@ export function CommandMenu({
                     </span>
 
                     {item.description && (
-                      <span className="mt-0.5 block truncate text-xs text-neutral-500">
+                      <span className="mt-0.5 block truncate text-xs text-neutral-400">
                         {item.description}
                       </span>
                     )}
