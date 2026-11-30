@@ -19,6 +19,10 @@
 6. **Redistribution restriction:** The license holder may not resell, sublicense, publish, share, or redistribute the Pro UI Kit source itself, in original or modified form, as a standalone UI kit or competing component library.
 7. **No team sharing:** One individual purchase does not cover a team or other developers. Each additional developer needs their own individual license unless a separate team/agency license is introduced later.
 
+## Third-party software carve-out — required in final customer license
+
+The FileUpload component has a documented source-similarity concern involving the MIT-licensed Better Design FileInput published before this repository's first recorded commit. Provenance is not conclusively established. As a conservative release measure, the generated package includes the upstream MIT copyright and permission notice, and the final customer license must treat FileUpload and any other identified MIT-covered material as third-party software governed by its applicable MIT terms. The Pro UI Kit restrictions on standalone source-kit redistribution, sublicensing, and team sharing must not be represented as overriding rights granted by that third-party license. The final wording and attribution must receive human/legal review before sale.
+
 ## Terms still requiring a business decision and legal review
 
 Do not invent or imply any of the following until explicitly decided and reviewed:
