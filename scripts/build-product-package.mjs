@@ -95,7 +95,7 @@ Copy \`src/components/ui\` and \`src/lib/cn.ts\` into your app. Preserve the fol
 
 ## Tailwind CSS v3
 
-The package includes example \\`tailwind.config.js\\`, \\`postcss.config.mjs\\`, and \\`src/styles/tailwind.css\\`. Merge these settings into your existing Tailwind configuration rather than overwriting it. Import the CSS entry point in your app (for Next.js App Router, import it from your root layout). The content glob scans \\`src/**/*.{js,ts,jsx,tsx}\\`, so keep the copied component source under \\`src\\`.
+The package includes example \`tailwind.config.js\`, \`postcss.config.mjs\`, and \`src/styles/tailwind.css\`. Merge these settings into your existing Tailwind configuration rather than overwriting it. Import the CSS entry point in your app (for Next.js App Router, import it from your root layout). The content glob scans \`src/**/*.{js,ts,jsx,tsx}\`, so keep the copied component source under \`src\`.
 
 
 ## Type check
