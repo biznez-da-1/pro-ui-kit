@@ -95,6 +95,14 @@ try {
   await page.getByRole("button", { name: /Open Command Menu/ }).click();
   const commandMenu = page.getByRole("dialog", { name: "Command menu" });
   await commandMenu.waitFor();
+  await page.keyboard.press("Shift+Tab");
+  if (await page.evaluate(() => document.activeElement?.tagName) !== "BUTTON") {
+    throw new Error("Command menu did not wrap backward to its last button");
+  }
+  await page.keyboard.press("Tab");
+  if (await page.evaluate(() => document.activeElement?.tagName) !== "INPUT") {
+    throw new Error("Command menu did not wrap forward to its search field");
+  }
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
