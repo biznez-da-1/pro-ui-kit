@@ -40,7 +40,7 @@ jobs:
         run: |
           component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
           test "$component_count" -eq 41
-          if grep -R -n \'from "@/lib/cn"\' dist/pro-ui-kit-source/src/components/ui; then
+          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui;
             echo "Unrewritten repository alias found in generated package"
             exit 1
           fi
