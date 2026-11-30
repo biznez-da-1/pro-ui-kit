@@ -24,19 +24,43 @@ export function Tooltip({
   className,
 }: TooltipProps) {
   const [open, setOpen] = React.useState(false);
+  const tooltipId = React.useId();
+  const childProps = children.props as React.HTMLAttributes<HTMLElement>;
+  const describedBy = [
+    childProps["aria-describedby"],
+    open ? tooltipId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined;
+  const trigger = React.cloneElement(
+    children as React.ReactElement<React.HTMLAttributes<HTMLElement>>,
+    { "aria-describedby": describedBy },
+  );
 
   return (
-    <span
+    <div
       className="relative inline-flex"
       onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseLeave={(event) => {
+        if (!event.currentTarget.contains(document.activeElement)) {
+          setOpen(false);
+        }
+      }}
       onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
     >
-      {children}
+      {trigger}
 
       {open && (
         <span
+          id={tooltipId}
           role="tooltip"
           className={cn(
             "pointer-events-none absolute z-50 whitespace-nowrap rounded-lg border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-xl",
@@ -47,6 +71,6 @@ export function Tooltip({
           {content}
         </span>
       )}
-    </span>
+    </div>
   );
 }
