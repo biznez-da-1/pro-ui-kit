@@ -20,14 +20,15 @@ export function ActivityFeed({
   className,
 }: ActivityFeedProps) {
   return (
-    <div
+    <ul
+      aria-label="Activity feed"
       className={cn(
         "divide-y divide-neutral-800 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950",
         className,
       )}
     >
       {items.map((item) => (
-        <div
+        <li
           key={item.id}
           className={cn(
             "flex gap-4 p-4 transition-colors hover:bg-neutral-900/60",
@@ -60,8 +61,8 @@ export function ActivityFeed({
               </p>
             )}
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
