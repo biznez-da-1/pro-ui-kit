@@ -34,6 +34,8 @@ export function RadioGroup({
   const [internalValue, setInternalValue] = React.useState(
     defaultValue ?? "",
   );
+  const generatedName = React.useId();
+  const groupName = name ?? generatedName;
 
   const selectedValue = value ?? internalValue;
 
@@ -48,7 +50,7 @@ export function RadioGroup({
   return (
     <div
       role="radiogroup"
-      aria-disabled={disabled}
+      aria-disabled={disabled || undefined}
       className={cn(
         "flex gap-3",
         orientation === "vertical"
@@ -59,7 +61,7 @@ export function RadioGroup({
       )}
     >
       {options.map((option) => {
-        const id = `${name ?? "radio-group"}-${option.value}`;
+        const id = `${groupName}-${option.value}`;
         const optionDisabled = disabled || option.disabled;
 
         return (
@@ -76,18 +78,19 @@ export function RadioGroup({
             <input
               id={id}
               type="radio"
-              name={name}
+              name={groupName}
               value={option.value}
               checked={selectedValue === option.value}
               disabled={optionDisabled}
               onChange={() => handleChange(option.value)}
-              className="sr-only"
+              className="peer sr-only"
             />
 
             <span
               aria-hidden="true"
               className={cn(
                 "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                "peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-neutral-950",
                 selectedValue === option.value
                   ? "border-white bg-white"
                   : "border-neutral-700 bg-neutral-950",
