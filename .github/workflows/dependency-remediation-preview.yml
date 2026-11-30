@@ -10,7 +10,7 @@ on:
       - "package-lock.json"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   remediation-preview:
@@ -24,28 +24,40 @@ jobs:
           cache: npm
       - name: Install baseline dependencies
         run: npm ci
-      - name: Apply non-breaking audit fixes in runner workspace
+      - name: Apply non-breaking audit fixes
         run: npm audit fix
-        continue-on-error: true
       - name: Align Next.js ESLint config with Next.js 16
         run: npm install --package-lock-only --ignore-scripts --save-dev eslint-config-next@16.4.6 eslint@^9
-        continue-on-error: true
       - name: Install candidate dependency tree
         run: npm ci
-        continue-on-error: true
       - name: Validate TypeScript, lint, and production build
         run: |
           npx tsc --noEmit
           npx eslint src
           npm run build
-        continue-on-error: true
       - name: Capture post-fix audit
         run: npm audit --json > audit-after.json || true
+      - name: Require zero known vulnerabilities
+        run: |
+          node -e "const a=require('./audit-after.json'); const v=a.metadata?.vulnerabilities||{}; console.log(v); if ((v.total ?? 1) !== 0) process.exit(1)"
+      - name: Commit validated dependency updates to this PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency files already match the validated candidate."
+          else
+            git commit -m "fix: patch Next.js and ESLint dependencies"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
       - name: Capture fix preview summary
         run: |
-          npm audit --omit=dev || true
           node -e "const a=require('./audit-after.json'); const v=a.metadata?.vulnerabilities||{}; console.log('Post-fix audit: '+JSON.stringify(v))" >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload remediation preview (not a PR or repo change)
+      - name: Upload validated dependency report
         uses: actions/upload-artifact@v4
         with:
           name: dependency-remediation-preview
