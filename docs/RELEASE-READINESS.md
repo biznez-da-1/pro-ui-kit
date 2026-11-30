@@ -9,7 +9,7 @@
 This checklist is the release gate for the Pro UI Kit paid product. Do not advertise the $39 purchase as available until every blocking item is verified.
 
 ## Product package
-- [ ] Build a clean, versioned ZIP that includes only customer-facing component source, shared utilities, required config examples, and documentation.
+- [ ] Build and inspect a clean, versioned customer ZIP that includes only approved component source, shared utilities, required config examples, final customer license/notices, and documentation. The current ZIP builder creates a preview-only archive with a release-blocker notice, not a sale-ready product.
 - [ ] Exclude the showcase application, CI workflows, internal test scripts, secrets, local environment files, and development artifacts unless intentionally included.
 - [ ] Verify all 40 components in the package against the exported component index and showcase.
 - [x] Include a quick-start guide tested from a fresh React consumer project; the CI consumer smoke tests also build the package in fresh Vite and Next.js App Router applications.
@@ -19,7 +19,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 ## Licensing and legal
 - [x] Owner approved the individual-developer business model: one developer per purchase, unlimited own/client/commercial end-product projects, source modification allowed, no source-kit redistribution, and no team sharing under one license. See `docs/COMMERCIAL-LICENSE-DRAFT.md`.
 - [ ] Complete legal review and finalize/publish customer-facing license wording, including updates, support, refunds, governing law, warranties, and liability terms. Business-model approval is not legal approval of the contract.
-- [x] Automated exact-installed-version license metadata inventory passes in CI for the generated customer package; review the generated report before each release. See `scripts/check-third-party-licenses.mjs` and `docs/THIRD-PARTY-REVIEW.md`.
+- [x] Automated exact-installed-version license metadata inventory passes in CI for the clean-install dependency tree of the generated source package. It is not an inventory of files bundled in the ZIP; review the report before each release. See `scripts/check-third-party-licenses.mjs` and `docs/THIRD-PARTY-REVIEW.md`.
 - [ ] Complete human review of actual license texts, required notices, and compatibility for the final archive; the automated inventory is a screening aid, not legal clearance.
 - [ ] Complete owner source-provenance attestation and review any demo assets or copied snippets. Use `docs/SOURCE-PROVENANCE-ATTESTATION-DRAFT.md`; leave uncertain statements unchecked and obtain legal review.
 - [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
