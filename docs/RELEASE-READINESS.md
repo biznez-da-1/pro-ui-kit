@@ -1,0 +1,43 @@
+# Release Readiness Checklist
+
+This checklist is the release gate for the Pro UI Kit paid product. Do not advertise the $49 purchase as available until every blocking item is verified.
+
+## Product package
+- [ ] Build a clean, versioned ZIP that includes only customer-facing component source, shared utilities, required config examples, and documentation.
+- [ ] Exclude the showcase application, CI workflows, internal test scripts, secrets, local environment files, and development artifacts unless intentionally included.
+- [ ] Verify all 41 components in the package against the exported component index and showcase.
+- [ ] Include a quick-start guide tested from a fresh Next.js project.
+- [ ] Provide copy/paste examples for components with required peer dependencies and import paths.
+- [ ] Verify the package installs/builds in a clean consumer project.
+
+## Licensing and legal
+- [ ] Decide and publish the commercial license terms for the $49 product. Do not use or imply a license until its terms are reviewed and approved.
+- [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
+- [ ] Provide a clear license file and buyer-facing license summary.
+
+## Checkout
+- [ ] Connect a real payment provider in test mode first.
+- [ ] Verify checkout session creation is server-side and price is fixed server-side, not trusted from client input.
+- [ ] Verify successful payment using provider-verified webhook signatures.
+- [ ] Verify duplicate webhook events are idempotent.
+- [ ] Verify failure, cancellation, and pending-payment paths.
+- [ ] Do not expose secrets in client code or logs.
+
+## Delivery
+- [ ] Store the versioned product ZIP in private storage.
+- [ ] Deliver only after server-verified payment.
+- [ ] Use time-limited download links; do not expose the permanent storage URL.
+- [ ] Make delivery retries safe and log outcomes without exposing buyer/payment secrets.
+- [ ] Send buyer receipt and download instructions.
+
+## Quality gates
+- [ ] TypeScript check passes.
+- [ ] Lint passes.
+- [ ] Production build passes.
+- [ ] Component interaction regression suite passes.
+- [ ] Accessibility scan has zero blocking violations, with manual review for incomplete checks.
+- [ ] Fresh install, package integrity, checkout test, and delivery test pass.
+- [ ] Release version, changelog, and support contact are included.
+
+## Release status
+The checklist is intentionally not marked complete. The repository currently contains the showcase application and component source; package distribution, licensing, payment, and post-payment delivery must be verified or implemented before sales are enabled.
