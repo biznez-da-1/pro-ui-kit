@@ -63,6 +63,27 @@ This document is an engineering inventory, not legal advice or a representation 
 - This is repository-history evidence, not independent proof of authorship or a scan proving that no component source resembles or derives from external examples. Owner confirmation and review of any source material outside Git are still required.
 
 
+## Direct dependencies resolved by the CI package install
+
+The generated package manifest declares these direct dependencies. The versions below are the exact versions observed in the CI inventory from 2026-11-30; semver ranges in the generated manifest may resolve to newer versions on a later install, so regenerate the report for each release candidate.
+
+| Dependency | Role | CI-resolved version | Declared license | Common license file detected |
+| --- | --- | --- | --- | --- |
+| `react` | Runtime | `18.3.1` | MIT | Yes |
+| `react-dom` | Runtime | `18.3.1` | MIT | Yes |
+| `clsx` | Runtime | `2.1.1` | MIT | No |
+| `tailwind-merge` | Runtime | `3.7.1` | MIT | Yes |
+| `framer-motion` | Runtime | `13.5.1` | MIT | Yes |
+| `lucide-react` | Runtime | `1.84.0` | ISC | Yes |
+| `@types/react` | Development | `18.3.32` | MIT | Yes |
+| `@types/react-dom` | Development | `18.3.7` | MIT | Yes |
+| `typescript` | Development | `5.9.3` | Apache-2.0 | Yes |
+| `tailwindcss` | Development | `3.4.19` | MIT | Yes |
+| `postcss` | Development | `8.5.34` | MIT | Yes |
+| `autoprefixer` | Development | `10.7.1` | MIT | Yes |
+
+The table distinguishes direct package requirements from the 97 installed package records in the full CI dependency tree. The latter also contains transitive dependencies and build-tool packages. A missing common license filename for `clsx` is a documentation-review item, not a finding that the declared MIT license is invalid; inspect the exact package contents and upstream license before release.
+
 ## What the customer source archive currently redistributes
 
 The current ZIP builder reads files from the generated source folder and explicitly skips `node_modules` and hidden files. The package generator copies the 40 component source files, the local `cn.ts` helper, configuration examples, and documentation; it does not copy third-party dependency implementation source. The generated `package.json` lists dependencies for the buyer to install separately. Therefore, the 97-package CI report describes the clean-install dependency tree used to test the package, not 97 third-party packages embedded in the customer ZIP. The CI report is still useful for identifying the licenses of packages customers will install, but it must not be described as an inventory of files bundled in the ZIP.
