@@ -18,6 +18,28 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     const isControlled = value !== undefined;
     const currentValue = isControlled ? String(value ?? "") : uncontrolledValue;
     const hasValue = currentValue.length > 0;
+    const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const setInputRef = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
+        }
+      },
+      [ref],
+    );
+
+    const handleClear = () => {
+      if (!isControlled) {
+        if (inputRef.current) inputRef.current.value = "";
+        setUncontrolledValue("");
+      }
+      onClear?.();
+      inputRef.current?.focus();
+    };
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       if (!isControlled) setUncontrolledValue(event.target.value);
@@ -31,7 +53,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           aria-hidden="true"
         />
         <input
-          ref={ref}
+          ref={setInputRef}
           type="search"
           value={isControlled ? value : undefined}
           defaultValue={isControlled ? undefined : defaultValue}
@@ -42,7 +64,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         {hasValue && onClear && (
           <button
             type="button"
-            onClick={onClear}
+            onClick={handleClear}
             aria-label="Clear search"
             className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
