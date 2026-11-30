@@ -173,7 +173,7 @@ try {
   // SearchInput clear action updates the controlled field.
   const searchInput = page.getByPlaceholder("Search all 41 components...");
   await searchInput.fill("Tabs");
-  await searchInput.locator("..").getByRole("button", { name: "Clear search" }).click();
+  await page.locator("#component-searchinput").getByRole("button", { name: "Clear search" }).click();
   if (await searchInput.inputValue() !== "") {
     throw new Error("SearchInput clear action did not empty the field");
   }
