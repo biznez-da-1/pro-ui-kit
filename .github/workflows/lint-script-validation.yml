@@ -55,4 +55,6 @@ jobs:
       - name: Build and verify ZIP preview
         run: |
           npm run product:zip
+          unzip -t dist/pro-ui-kit-v1-preview.zip
+          (cd dist && sha256sum -c pro-ui-kit-v1-preview.zip.sha256)
           node --input-type=module -e 'import fs from "node:fs"; const p="dist/pro-ui-kit-v1-preview.zip"; const b=fs.readFileSync(p); if (b.readUInt32LE(0)!==0x04034b50) throw new Error("Invalid ZIP local header"); if (!fs.existsSync(p+".sha256")) throw new Error("Missing SHA-256 manifest"); if (!fs.readFileSync("dist/pro-ui-kit-source/RELEASE-BLOCKER.txt","utf8").includes("NOT AUTHORIZED FOR SALE")) throw new Error("Missing release blocker notice"); console.log("ZIP preview verified", b.length, "bytes");'
