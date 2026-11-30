@@ -95,6 +95,106 @@ jobs:
           }
           EOF
           npx vite build
+
+      - name: Build generated package in a fresh Next.js App Router consumer
+        run: |
+          consumer_dir="$(mktemp -d)"
+          mkdir -p "$consumer_dir/app" "$consumer_dir/src"
+          cp -R dist/pro-ui-kit-source/src/components "$consumer_dir/src/"
+          mkdir -p "$consumer_dir/src/lib"
+          cp dist/pro-ui-kit-source/src/lib/cn.ts "$consumer_dir/src/lib/cn.ts"
+          cd "$consumer_dir"
+          npm init -y
+          npm install --no-audit --no-fund next@14 react@18 react-dom@18 clsx tailwind-merge framer-motion lucide-react
+          npm install --no-audit --no-fund --save-dev typescript@5 @types/react@18 @types/node@20 tailwindcss@3 postcss autoprefixer
+          cat > tsconfig.json <<'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2017",
+              "lib": ["dom", "dom.iterable", "esnext"],
+              "allowJs": true,
+              "skipLibCheck": true,
+              "strict": true,
+              "noEmit": true,
+              "esModuleInterop": true,
+              "module": "esnext",
+              "moduleResolution": "bundler",
+              "resolveJsonModule": true,
+              "isolatedModules": true,
+              "jsx": "preserve",
+              "incremental": true,
+              "plugins": [{ "name": "next" }]
+            },
+            "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+            "exclude": ["node_modules"]
+          }
+          EOF
+          cat > next.config.mjs <<'EOF'
+          /** @type {import('next').NextConfig} */
+          const nextConfig = {};
+          export default nextConfig;
+          EOF
+          cat > postcss.config.mjs <<'EOF'
+          export default {
+            plugins: {
+              tailwindcss: {},
+              autoprefixer: {},
+            },
+          };
+          EOF
+          cat > tailwind.config.js <<'EOF'
+          module.exports = {
+            content: ["./app/**/*.{js,ts,jsx,tsx}", "./src/**/*.{js,ts,jsx,tsx}"],
+            theme: { extend: {} },
+            plugins: [],
+          };
+          EOF
+          cat > app/globals.css <<'EOF'
+          @tailwind base;
+          @tailwind components;
+          @tailwind utilities;
+          EOF
+          cat > app/layout.tsx <<'EOF'
+          import "./globals.css";
+
+          export default function RootLayout({ children }: { children: React.ReactNode }) {
+            return (
+              <html lang="en">
+                <body>{children}</body>
+              </html>
+            );
+          }
+          EOF
+          cat > app/page.tsx <<'EOF'
+          "use client";
+
+          import * as UI from "../src/components/ui";
+
+          export default function HomePage() {
+            const componentCount = Object.keys(UI).length;
+            if (componentCount !== 40) {
+              throw new Error(`Expected 40 component exports, received ${componentCount}`);
+            }
+
+            return (
+              <main className="p-8">
+                <h1>Next.js App Router consumer smoke test</h1>
+                <p>{componentCount} component exports loaded.</p>
+                <UI.Button>Consumer button</UI.Button>
+                <UI.Tabs
+                  tabs={[
+                    { id: "one", label: "One", content: <p>First tab content</p> },
+                    { id: "two", label: "Two", content: <p>Second tab content</p> },
+                  ]}
+                />
+              </main>
+            );
+          }
+          EOF
+          touch next-env.d.ts
+          npm pkg set scripts.build="next build"
+          npm run build
+
       - name: Build and verify ZIP preview
         run: |
           npm run product:zip
