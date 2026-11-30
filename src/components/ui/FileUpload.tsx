@@ -13,6 +13,19 @@ export interface FileUploadProps {
   disabled?: boolean;
 }
 
+function matchesAcceptedType(file: File, accept?: string): boolean {
+  if (!accept) return true;
+  const rules = accept.split(",").map((rule) => rule.trim().toLowerCase()).filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const mime = file.type.toLowerCase();
+  return rules.some((rule) => {
+    if (rule.startsWith(".")) return name.endsWith(rule);
+    if (rule.endsWith("/*")) return mime.startsWith(rule.slice(0, -1));
+    return mime === rule;
+  });
+}
+
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
@@ -32,16 +45,24 @@ export function FileUpload({
   const [selection, setSelection] = React.useState<File[]>([]);
   const [hovering, setHovering] = React.useState(false);
   const [oversize, setOversize] = React.useState<string[]>([]);
+  const [wrongType, setWrongType] = React.useState<string[]>([]);
 
   const chooseFiles = (source: FileList | File[]) => {
     const incoming = Array.from(source);
+    const rejectedType = accept
+      ? incoming.filter((file) => !matchesAcceptedType(file, accept))
+      : [];
+    const accepted = accept
+      ? incoming.filter((file) => matchesAcceptedType(file, accept))
+      : incoming;
     const rejected = maxSize
-      ? incoming.filter((file) => file.size > maxSize)
+      ? accepted.filter((file) => file.size > maxSize)
       : [];
     const valid = maxSize
-      ? incoming.filter((file) => file.size <= maxSize)
-      : incoming;
+      ? accepted.filter((file) => file.size <= maxSize)
+      : accepted;
 
+    setWrongType(rejectedType.map((file) => file.name));
     setOversize(rejected.map((file) => file.name));
     const next = multiple ? selectionRef.current.concat(valid) : valid.slice(0, 1);
     selectionRef.current = next;
@@ -122,6 +143,16 @@ export function FileUpload({
         {accept && <span className="text-xs text-neutral-500">File types: {accept}</span>}
         {maxSize && <span className="text-xs text-neutral-500">Limit per file: {formatFileSize(maxSize)}</span>}
       </div>
+
+      {wrongType.length > 0 && accept && (
+        <div className="rounded-lg border border-amber-900/50 bg-amber-950/30 p-3 text-sm text-amber-300" role="status" aria-live="polite">
+          <p>Some files didn't match the accepted file types and weren't added:</p>
+          <ul className="mt-1 list-disc pl-5">
+            {wrongType.map((name, index) => <li key={name + "-" + index}>{name}</li>)}
+          </ul>
+          <p className="mt-1">Accepted types: {accept}.</p>
+        </div>
+      )}
 
       {oversize.length > 0 && maxSize && (
         <div className="rounded-lg border border-red-900/50 bg-red-950/30 p-3 text-sm text-red-300" role="status" aria-live="polite">
