@@ -89,7 +89,7 @@ try {
   await page.getByText("Team", { exact: true }).click();
   await page.getByText("Selected: team").waitFor();
 
-  await page.locator("select").selectOption("next");
+  await page.locator("#component-select select").selectOption("next");
   await page.getByText("Selected framework: next").waitFor();
 
   const slider = page.getByRole("slider", { name: "Slider" });
