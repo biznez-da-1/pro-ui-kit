@@ -42,7 +42,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Send buyer receipt and download instructions.
 
 ## Quality gates
-Verified on PR head `f584050e9136ae7c93842724d5955a2473cb2641` by GitHub Actions on 2026-11-30 (A11y Fix Validation run `46496606115`, Component Interaction Regression run `46496606145`, and Lint Script Validation run `46496606086`; all completed successfully). These latest runs include the documentation-only updates; the detailed package/build checks listed below were also exercised on the earlier code commit `cf3b807d7ba6efba3bae1afd15854d8e54044b10`:
+Verified on PR head `40e7711f9c876676dbaf3ab1e046d6a06396b954` by GitHub Actions on 2026-11-30: A11y Fix Validation run `46499315232`, Component Interaction Regression run `46499315271`, and Lint Script Validation run `46499315274`; all three completed successfully. The latest lint/package run also regenerated the customer source package, passed the fresh Vite and Next.js App Router consumer builds, verified the ZIP preview, and asserted that the full third-party MIT notice is present in the archive:
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
@@ -51,6 +51,13 @@ Verified on PR head `f584050e9136ae7c93842724d5955a2473cb2641` by GitHub Actions
 - [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI also verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
 - [ ] Checkout test and secure post-payment delivery test pass; payment and delivery are not implemented or verified.
 - [ ] Release version, changelog, and support contact are included.
+
+## Deployment readiness
+
+- [ ] Confirm/connect the Pro UI Kit Git repository to the intended Vercel team/project.
+- [ ] Review build settings and required environment variables; deploy and smoke-test a Preview only after explicit owner authorization.
+- [ ] Production deployment remains a separate approval after merge and all release gates pass.
+- Current account inspection found no `pro-ui-kit` project in the connected Vercel team; see `docs/DEPLOYMENT-READINESS.md`.
 
 ## Release status
 The checklist is intentionally not marked complete. The repository currently contains the showcase application and component source; package distribution, licensing, payment, and post-payment delivery must be verified or implemented before sales are enabled.
