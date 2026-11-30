@@ -25,10 +25,11 @@ jobs:
         run: |
           git config user.name "Release Stack Validation"
           git config user.email "validation@example.invalid"
-          git fetch origin security/audit-fix-preview fix/metadata-seo chore/fix-lint-script
+          git fetch origin security/audit-fix-preview fix/metadata-seo chore/fix-lint-script docs/pro-ui-kit-documentation-batch-1
           git merge --no-edit origin/security/audit-fix-preview
           git merge --no-edit origin/fix/metadata-seo
           git merge --no-edit origin/chore/fix-lint-script
+          git merge --no-edit origin/docs/pro-ui-kit-documentation-batch-1
 
       - name: Setup Node
         uses: actions/setup-node@v4
