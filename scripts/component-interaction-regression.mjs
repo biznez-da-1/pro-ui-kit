@@ -1,0 +1,79 @@
+import { chromium } from "playwright";
+
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+const runtimeErrors = [];
+
+page.on("console", (message) => {
+  if (message.type() === "error") runtimeErrors.push(message.text());
+});
+page.on("pageerror", (error) => runtimeErrors.push(error.message));
+
+try {
+  const response = await page.goto(baseURL, { waitUntil: "networkidle" });
+  if (!response?.ok()) throw new Error(`Homepage returned HTTP ${response?.status()}`);
+
+  await page.getByRole("heading", { name: /Build faster/i }).waitFor();
+
+  const nestedButtons = await page.locator("button button").count();
+  if (nestedButtons > 0) throw new Error(`Found ${nestedButtons} nested button element(s)`);
+
+  // Dropdown trigger must be one real button, not a button inside another button.
+  await page.getByRole("button", { name: /Actions/ }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByText("Last action: Edit selected").waitFor();
+
+  // Popover trigger and action.
+  await page.getByRole("button", { name: "Open Popover" }).click();
+  const popover = page.getByRole("dialog").filter({ hasText: "Quick settings" });
+  await popover.waitFor();
+  await popover.getByRole("button", { name: "Done" }).click();
+  await popover.waitFor({ state: "detached" });
+
+  // Dialog opens and closes.
+  await page.getByRole("button", { name: "Open Dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Confirm purchase" });
+  await dialog.waitFor();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.waitFor({ state: "detached" });
+
+  // Tabs switch the visible panel.
+  await page.getByRole("tab", { name: "Activity" }).click();
+  await page.getByText("Activity content is active.").waitFor();
+
+  // Search filters the component list and can be cleared.
+  const filter = page.getByPlaceholder("Filter components...");
+  await filter.fill("Popover");
+  await page.getByText("Popover", { exact: true }).first().waitFor();
+  await filter.fill("");
+  await page.getByText("DropdownMenu", { exact: true }).first().waitFor();
+
+  const hydrationErrors = runtimeErrors.filter((message) =>
+    /hydration|react error #418|error #418/i.test(message),
+  );
+  if (hydrationErrors.length) {
+    throw new Error(`Hydration/runtime mismatch detected:\\n${hydrationErrors.join("\\n")}`);
+  }
+
+  console.log(JSON.stringify({
+    result: "passed",
+    checks: [
+      "homepage rendered",
+      "no nested buttons",
+      "dropdown menu opens and selects",
+      "popover opens and closes",
+      "dialog opens and closes",
+      "tabs switch",
+      "component search filters and clears",
+      "no React hydration error #418",
+    ],
+    consoleErrors: runtimeErrors,
+  }, null, 2));
+} catch (error) {
+  console.error(error);
+  console.error(JSON.stringify({ runtimeErrors }, null, 2));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}
