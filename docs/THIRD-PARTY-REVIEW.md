@@ -61,3 +61,19 @@ This document is an engineering inventory, not legal advice or a representation 
 - The initial README identifies the app scaffold as a project bootstrapped with `create-next-app`. This supports that the application shell began from the standard Next.js starter, while the 40 UI component files were present in the first recorded project snapshot.
 - No third-party UI kit is identified in that initial README or package manifest. The manifest does include third-party runtime libraries (React, clsx, tailwind-merge, Framer Motion, and lucide-react), which remain subject to the dependency and notice review above.
 - This is repository-history evidence, not independent proof of authorship or a scan proving that no component source resembles or derives from external examples. Owner confirmation and review of any source material outside Git are still required.
+
+
+## Exact generated-package inventory review — 2026-11-30
+
+The latest successful CI inventory artifact was generated from PR head `4def7199b6fc0c27322b858c2023e7da6a8d617e` (workflow run [46481046753](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46481046753)). The report records 97 installed packages, zero unresolved packages, and one lockfile entry not installed on the CI runner. The declared SPDX license counts are:
+
+- MIT: 82 packages
+- ISC: 8 packages
+- Apache-2.0: 4 packages
+- CC-BY-4.0: 1 package (`caniuse-lite`)
+- BSD-3-Clause: 1 package (`source-map-js`)
+- 0BSD: 1 package (`tslib`)
+
+Nine installed packages report license metadata but no common license file in the inventory: `@alloc/quick-lru`, `binary-extensions`, `camelcase-css`, `clsx`, `dlv`, `escalade`, `is-binary-path`, `object-assign`, and `postcss-selector-parser`. This is not by itself proof of a licensing defect, but reviewers must obtain and verify the exact license text/notice for each before release. In particular, review the CC-BY-4.0 attribution obligations for `caniuse-lite`, and confirm whether any attribution is required in the customer-facing notices for dependencies that are installed as development/build dependencies. The inventory is generated from the clean-install dependency tree and does not include vendored `node_modules` in the customer ZIP.
+
+The JSON artifact is a screening report, not a complete notice bundle. Human review of actual license texts, attribution requirements, package inclusion/usage, and the final release archive remains a blocking release gate.
