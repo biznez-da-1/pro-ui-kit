@@ -14,10 +14,8 @@ export function Progress({
   showLabel = false,
 }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
-  const percentage = Math.min(
-    100,
-    Math.max(0, (value / safeMax) * 100),
-  );
+  const safeValue = Math.min(safeMax, Math.max(0, value));
+  const percentage = (safeValue / safeMax) * 100;
 
   return (
     <div className={cn("w-full", className)}>
