@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+/**
+ * Builds a clean, local customer package folder from the UI source.
+ * This script does not create a ZIP, publish to npm, deploy, or touch production.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const output = path.join(root, "dist", "pro-ui-kit-source");
+const force = process.argv.includes("--force");
+
+if (fs.existsSync(output)) {
+  if (!force) {
+    console.error("Output already exists. Review it or rerun with --force to replace this generated folder.");
+    process.exit(1);
+  }
+  fs.rmSync(output, { recursive: true, force: true });
+}
+
+const uiSource = path.join(root, "src", "components", "ui");
+const sharedSource = path.join(root, "src", "lib", "cn.ts");
+const uiTarget = path.join(output, "src", "components", "ui");
+const sharedTarget = path.join(output, "src", "lib", "cn.ts");
+
+fs.mkdirSync(uiTarget, { recursive: true });
+fs.mkdirSync(path.dirname(sharedTarget), { recursive: true });
+fs.cpSync(uiSource, uiTarget, { recursive: true });
+fs.copyFileSync(sharedSource, sharedTarget);
+
+const packageJson = {
+  name: "pro-ui-kit-source",
+  version: "1.0.0",
+  private: true,
+  description: "Editable React UI components source package",
+  scripts: { typecheck: "tsc --noEmit" },
+  dependencies: {
+    clsx: "^2.1.1",
+    "tailwind-merge": "^3.7.0",
+    "framer-motion": "^13.4.6",
+    "lucide-react": "^1.49.0",
+    react: "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  devDependencies: {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    typescript: "^5.0.0"
+  }
+};
+
+fs.writeFileSync(path.join(output, "package.json"), JSON.stringify(packageJson, null, 2) + "\n");
+fs.writeFileSync(path.join(output, "tsconfig.json"), JSON.stringify({
+  compilerOptions: {
+    target: "ES2020",
+    module: "ESNext",
+    moduleResolution: "Bundler",
+    jsx: "react-jsx",
+    strict: true,
+    skipLibCheck: true,
+    esModuleInterop: true,
+    allowSyntheticDefaultImports: true,
+    noEmit: true
+  },
+  include: ["src/**/*.ts", "src/**/*.tsx"]
+}, null, 2) + "\n");
+
+fs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
+
+This is an editable React component source bundle. It is not a published npm package.
+
+## Install dependencies
+
+\`\`\`bash
+npm install clsx tailwind-merge framer-motion lucide-react
+npm install -D typescript @types/react @types/react-dom
+\`\`\`
+
+## Copy into your app
+
+Copy \`src/components/ui\` and \`src/lib/cn.ts\` into your app. Preserve the folder structure so the components' relative imports work. The source includes an index barrel export.
+
+## Tailwind
+
+Ensure Tailwind scans your application and copied component source files. For a Tailwind v3 app, include the component folder in the \`content\` array in \`tailwind.config.js\`.
+
+## Type check
+
+\`\`\`bash
+npx tsc --noEmit
+\`\`\`
+
+This bundle is a generated source folder only. ZIP creation, commercial license text, payment, customer records, delivery, publishing, and deployment are intentionally outside this script.
+`);
+
+console.log(`Package source generated: ${output}`);
+console.log(`Components included: ${fs.readdirSync(uiTarget).filter(name => name.endsWith(".tsx")).length}`);
