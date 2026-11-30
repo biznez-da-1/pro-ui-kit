@@ -1157,7 +1157,7 @@ export function Example() {
             <span>PRO UI KIT</span>
           </a>
 
-          <nav className="hidden items-center gap-6 text-sm text-zinc-400 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 text-sm text-zinc-400 md:flex">
             <a href="#components" className="transition hover:text-white">
               Components
             </a>
@@ -1235,6 +1235,7 @@ export function Example() {
         </section>
 
         <section id="components" className="scroll-mt-24 pb-24">
+          <h2 className="sr-only">Components showcase</h2>
           <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
             <aside className="lg:sticky lg:top-24 lg:h-fit">
               <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
