@@ -52,6 +52,49 @@ jobs:
           cd dist/pro-ui-kit-source
           npm install --no-audit --no-fund
           npm run typecheck
+      - name: Build generated package in a fresh Vite consumer app
+        run: |
+          consumer_dir="$(mktemp -d)"
+          mkdir -p "$consumer_dir/src"
+          cp -R dist/pro-ui-kit-source/src/components "$consumer_dir/src/"
+          mkdir -p "$consumer_dir/src/lib" "$consumer_dir/src/styles"
+          cp dist/pro-ui-kit-source/src/lib/cn.ts "$consumer_dir/src/lib/cn.ts"
+          cp dist/pro-ui-kit-source/src/styles/tailwind.css "$consumer_dir/src/styles/tailwind.css"
+          cd "$consumer_dir"
+          npm init -y
+          npm install --no-audit --no-fund react@^18 react-dom@^18 clsx tailwind-merge framer-motion lucide-react
+          npm install --no-audit --no-fund --save-dev vite@^6 @vitejs/plugin-react@^4 typescript@^5 @types/react@^18 @types/react-dom@^18 tailwindcss@^3 postcss autoprefixer
+          cat > index.html <<'EOF'
+          <!doctype html>
+          <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Consumer smoke test</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+          EOF
+          cat > vite.config.ts <<'EOF'
+          import { defineConfig } from "vite";
+          import react from "@vitejs/plugin-react";
+          export default defineConfig({ plugins: [react()] });
+          EOF
+          cat > tailwind.config.js <<'EOF'
+          module.exports = { content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"], theme: { extend: {} }, plugins: [] };
+          EOF
+          cat > postcss.config.js <<'EOF'
+          module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } };
+          EOF
+          cat > src/main.tsx <<'EOF'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./styles/tailwind.css";
+          import App from "./App";
+          createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+          EOF
+          cat > src/App.tsx <<'EOF'
+          import * as UI from "./components/ui";
+          export default function App() {
+            const count = Object.keys(UI).length;
+            if (count !== 40) throw new Error(`Expected 40 component exports, received ${count}`);
+            return <main className="p-8"><h1>Pro UI Kit consumer smoke test</h1><p>{count} component exports bundled.</p></main>;
+          }
+          EOF
+          npx vite build
       - name: Build and verify ZIP preview
         run: |
           npm run product:zip
