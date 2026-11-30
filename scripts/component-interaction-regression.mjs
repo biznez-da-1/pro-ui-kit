@@ -203,7 +203,8 @@ try {
     mimeType: "image/png",
     buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
   });
-  await page.getByText("1 file rejected. Maximum file size is 5.00 MB.").waitFor();
+  await page.getByText("Some files were too large and weren't added:").waitFor();
+  await page.getByText("Maximum file size: 5.00 MB.").waitFor();
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
   // Tabs switch panels with arrow keys, Home, End, and wraparound.
