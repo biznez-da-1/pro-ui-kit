@@ -77,7 +77,7 @@ export function RadioGroup({
             <input
               id={id}
               type="radio"
-              name={name}
+              name={name ?? groupId}
               value={option.value}
               checked={selectedValue === option.value}
               disabled={optionDisabled}
