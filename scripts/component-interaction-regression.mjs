@@ -69,6 +69,7 @@ try {
   const commandMenu = page.getByRole("dialog", { name: "Command menu" });
   await commandMenu.waitFor();
   await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await commandMenu.waitFor({ state: "detached" });
 
