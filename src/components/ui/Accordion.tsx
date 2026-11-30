@@ -25,6 +25,7 @@ export function Accordion({
   defaultValue,
   className,
 }: AccordionProps) {
+  const accordionId = React.useId();
   const [open, setOpen] = React.useState<Set<string>>(() => {
     if (defaultValue == null) {
       return new Set();
@@ -80,7 +81,7 @@ export function Accordion({
               }}
               disabled={item.disabled}
               aria-expanded={isOpen}
-              aria-controls={`accordion-content-${item.id}`}
+              aria-controls={`${accordionId}-content-${item.id}`}
               className={cn(
                 "flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-neutral-100 transition-colors",
                 "hover:bg-neutral-900",
@@ -103,7 +104,7 @@ export function Accordion({
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div
-                  id={`accordion-content-${item.id}`}
+                  id={`${accordionId}-content-${item.id}`}
                   initial={{
                     height: 0,
                     opacity: 0,
