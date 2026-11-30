@@ -39,11 +39,33 @@ export function Sheet({
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    const focusableSelector =
-      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+    const focusableSelector = [
+      "a[href]",
+      "area[href]",
+      "button:not([disabled])",
+      "input:not([disabled]):not([type='hidden'])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "iframe",
+      "object",
+      "embed",
+      "[contenteditable='true']",
+      "[tabindex]:not([tabindex='-1'])",
+    ].join(",");
+
+    const getFocusableElements = () =>
+      sheetRef.current
+        ? Array.from(
+            sheetRef.current.querySelectorAll<HTMLElement>(focusableSelector),
+          ).filter(
+            (element) =>
+              !element.closest('[aria-hidden="true"]') &&
+              element.getClientRects().length > 0,
+          )
+        : [];
 
     document.body.style.overflow = "hidden";
-    const firstFocusable = sheetRef.current?.querySelector<HTMLElement>(focusableSelector);
+    const firstFocusable = getFocusableElements()[0];
     (firstFocusable ?? sheetRef.current)?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -55,9 +77,7 @@ export function Sheet({
 
       if (event.key !== "Tab" || !sheetRef.current) return;
 
-      const focusable = Array.from(
-        sheetRef.current.querySelectorAll<HTMLElement>(focusableSelector),
-      );
+      const focusable = getFocusableElements();
       if (focusable.length === 0) {
         event.preventDefault();
         sheetRef.current.focus();
