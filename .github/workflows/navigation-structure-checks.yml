@@ -8,9 +8,6 @@ on:
       - "src/components/ui/ActivityFeed.tsx"
       - "src/components/ui/Timeline.tsx"
       - ".github/workflows/navigation-structure-checks.yml"
-  push:
-    branches:
-      - "audit/navigation-structure-batch-6"
 
 permissions:
   contents: read
