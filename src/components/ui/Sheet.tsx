@@ -30,14 +30,45 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
 
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const container = sheetRef.current;
+    const getFocusable = () => Array.from(
+      container?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    );
+
+    getFocusable()[0]?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !container) return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        container.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
@@ -47,6 +78,7 @@ export function Sheet({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
@@ -68,6 +100,8 @@ export function Sheet({
       />
 
       <div
+        ref={sheetRef}
+        tabIndex={-1}
         className={cn(
           "fixed z-10 overflow-y-auto bg-neutral-950 p-6 shadow-2xl",
           "border-neutral-800",
