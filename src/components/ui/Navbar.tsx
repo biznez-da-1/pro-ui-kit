@@ -73,11 +73,11 @@ export function Navbar({
         </button>
       </div>
 
-      {mobileOpen && (
-        <div
-          id={mobileMenuId}
-          className="border-t border-neutral-800 px-4 py-4 md:hidden"
-        >
+      <div
+        id={mobileMenuId}
+        hidden={!mobileOpen}
+        className="border-t border-neutral-800 px-4 py-4 md:hidden"
+      >
           <div className="flex flex-col gap-2">
             {mobileMenu ?? children}
           </div>
@@ -87,8 +87,7 @@ export function Navbar({
               {actions}
             </div>
           )}
-        </div>
-      )}
+      </div>
     </nav>
   );
 }
