@@ -58,7 +58,15 @@ jobs:
       - name: Inventory exact generated-package dependency licenses
         run: cd dist/pro-ui-kit-source && node ../../scripts/check-third-party-licenses.mjs ../../dist/third-party-license-inventory.json
       - name: Verify license inventory report
-        run: node --input-type=module -e 'import fs from "node:fs"; const p="dist/third-party-license-inventory.json"; const r=JSON.parse(fs.readFileSync(p,"utf8")); if (!r.installedPackageCount || !Array.isArray(r.entries) || r.entries.length !== r.installedPackageCount) throw new Error("License inventory report is missing or incomplete"); console.log(`Verified ${r.installedPackageCount} installed package records; unresolved: ${r.unresolvedCount}`);'
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const report = JSON.parse(fs.readFileSync("dist/third-party-license-inventory.json", "utf8"));
+          if (!report.installedPackageCount || !Array.isArray(report.entries) || report.entries.length !== report.installedPackageCount) {
+            throw new Error("License inventory report is missing or incomplete");
+          }
+          console.log(`Verified ${report.installedPackageCount} installed package records; unresolved: ${report.unresolvedCount}`);
+          NODE
       - name: Preserve third-party license inventory for review
         uses: actions/upload-artifact@v4
         with:
