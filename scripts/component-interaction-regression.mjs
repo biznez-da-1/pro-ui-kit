@@ -64,6 +64,14 @@ try {
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await dialog.waitFor({ state: "detached" });
 
+  // Command menu supports keyboard navigation and selection.
+  await page.getByRole("button", { name: /Open Command Menu/ }).click();
+  const commandMenu = page.getByRole("dialog", { name: "Command menu" });
+  await commandMenu.waitFor();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await commandMenu.waitFor({ state: "detached" });
+
   // Tabs switch the visible panel.
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
@@ -90,7 +98,7 @@ try {
       "dropdown menu supports keyboard, Escape, and selection",
       "popover supports keyboard, Escape, opens, and closes",
       "dialog opens, Escape closes, and Cancel closes",
-      "tabs switch",
+      "command menu supports keyboard navigation and selection",\n      "tabs switch",
       "component search filters and clears",
       "no React hydration error #418",
     ],
