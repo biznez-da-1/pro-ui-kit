@@ -57,8 +57,21 @@ try {
   await page.getByRole("button", { name: "Open Dialog" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm purchase" });
   await dialog.waitFor();
+  const dialogClose = dialog.getByRole("button", { name: "Close dialog" });
+  await dialogClose.focus();
+  await page.keyboard.press("Shift+Tab");
+  if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Continue") {
+    throw new Error("Dialog focus trap did not wrap backward to the last control");
+  }
+  await page.keyboard.press("Tab");
+  if (await page.evaluate(() => document.activeElement?.getAttribute("aria-label")) !== "Close dialog") {
+    throw new Error("Dialog focus trap did not wrap forward to the first control");
+  }
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "detached" });
+  if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Open Dialog") {
+    throw new Error("Dialog did not restore focus to its opener");
+  }
   await page.getByRole("button", { name: "Open Dialog" }).click();
   await dialog.waitFor();
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -124,6 +137,16 @@ try {
   await sheetSection.getByRole("button", { name: "Open Sheet" }).click();
   const sheet = page.getByRole("dialog", { name: "Component settings" });
   await sheet.waitFor();
+  const sheetClose = sheet.getByRole("button", { name: "Close sheet" });
+  await sheetClose.focus();
+  await page.keyboard.press("Shift+Tab");
+  if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Save changes") {
+    throw new Error("Sheet focus trap did not wrap backward to the last control");
+  }
+  await page.keyboard.press("Tab");
+  if (await page.evaluate(() => document.activeElement?.getAttribute("aria-label")) !== "Close sheet") {
+    throw new Error("Sheet focus trap did not wrap forward to the first control");
+  }
   await sheet.getByRole("button", { name: "Save changes" }).click();
   await sheet.waitFor({ state: "detached" });
 
