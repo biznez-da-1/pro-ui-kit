@@ -26,12 +26,14 @@ Update the README or the relevant guide when a change affects component APIs, se
 Run the checks that are applicable:
 
 ```bash
+npm ci
+npm run lint
 npx tsc --noEmit
 npm run build
-npm run lint
+npm audit --audit-level=moderate
 ```
 
-The lint script may need maintenance because the package's Next.js version and lint command are not necessarily aligned. Include the exact command results in the pull request; do not hide failures.
+For interactive or accessibility changes, run the relevant browser and axe workflows in GitHub Actions. Report results honestly; do not hide failures.
 
 ## Pull request checklist
 
