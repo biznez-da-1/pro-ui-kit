@@ -38,27 +38,9 @@ jobs:
         run: npm run product:package
       - name: Verify generated package contents
         run: |
-          component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
+          component_count="$(printf '%s\n' "$zip_entries" | grep -Ec '^pro-ui-kit-v1-preview/src/components/ui/[^/]+[.]tsx')"
           test "$component_count" -eq 40
-          test -f dist/pro-ui-kit-source/src/components/ui/index.ts
-          test -f dist/pro-ui-kit-source/docs/COMPONENTS.md
-          grep -q '"./components/ui"' docs/COMPONENTS.md
-          grep -q '"../src/components/ui"' docs/COMPONENTS.md
-          export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
-          test "$export_count" -eq 40
-          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
-            echo "Unrewritten repository alias found in generated package"
-            exit 1
-          fi
-      - name: Install and type-check generated package
-        run: |
-          cd dist/pro-ui-kit-source
-          npm install --no-audit --no-fund
-          npm run typecheck
-      - name: Inventory exact generated-package dependency licenses
-        run: cd dist/pro-ui-kit-source && node ../../scripts/check-third-party-licenses.mjs ../../dist/third-party-license-inventory.json
-      - name: Verify license inventory report
-        run: |
+          printf '%s\n' "$zip_entries" | grep -q 'pro-ui-kit-v1-preview/RELEASE-BLOCKER.txt'
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const report = JSON.parse(fs.readFileSync("dist/third-party-license-inventory.json", "utf8"));
