@@ -711,6 +711,7 @@ export default function Home() {
             onOpenChange={setPopoverOpen}
             trigger={<Button variant="outline">Open Popover</Button>}
             align="left"
+            label="Quick settings"
           >
             <div className="w-64 space-y-3">
               <div className="font-semibold text-white">Quick settings</div>
