@@ -18,10 +18,12 @@ export function Tabs({
   defaultTab,
   className,
 }: TabsProps) {
+  const baseId = React.useId();
   const [activeTab, setActiveTab] = React.useState(
     defaultTab ?? tabs[0]?.id,
   );
 
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
   const activeContent = tabs.find(
     (tab) => tab.id === activeTab,
   )?.content;
@@ -41,6 +43,21 @@ export function Tabs({
               type="button"
               role="tab"
               aria-selected={active}
+              aria-controls={`${baseId}-panel-${tab.id}`}
+              tabIndex={active ? 0 : -1}
+              id={`${baseId}-tab-${tab.id}`}
+              onKeyDown={(event) => {
+                if (tabs.length === 0) return;
+                let nextIndex = activeIndex;
+                if (event.key === "ArrowRight") nextIndex = (activeIndex + 1) % tabs.length;
+                else if (event.key === "ArrowLeft") nextIndex = (activeIndex - 1 + tabs.length) % tabs.length;
+                else if (event.key === "Home") nextIndex = 0;
+                else if (event.key === "End") nextIndex = tabs.length - 1;
+                else return;
+                event.preventDefault();
+                setActiveTab(tabs[nextIndex].id);
+                document.getElementById(`${baseId}-tab-${tabs[nextIndex].id}`)?.focus();
+              }}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
@@ -58,6 +75,9 @@ export function Tabs({
 
       <div
         role="tabpanel"
+        id={`${baseId}-panel-${activeTab}`}
+        aria-labelledby={`${baseId}-tab-${activeTab}`}
+        tabIndex={0}
         className="mt-4"
       >
         {activeContent}
