@@ -92,7 +92,7 @@ The current generated ZIP contains no `node_modules` folder and no third-party l
 
 ## Exact generated-package inventory review — 2026-11-30
 
-The latest successful CI inventory artifact was generated from PR head `4def7199b6fc0c27322b858c2023e7da6a8d617e` (workflow run [46481046753](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46481046753)). The report records 97 installed packages, zero unresolved packages, and one lockfile entry not installed on the CI runner. The declared SPDX license counts are:
+The latest successful CI inventory artifact was generated from PR head `3dca7bab23c58fef0a852fc3166db196c5124e55` (workflow run [46483148018](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46483148018); [download artifact](https://api.github.com/repos/biznez-da-1/pro-ui-kit/actions/artifacts/15409515360/zip), retained until 2026-12-30). The report records 97 installed packages, zero unresolved packages, and one lockfile entry not installed on the CI runner. The declared SPDX license counts are:
 
 - MIT: 82 packages
 - ISC: 8 packages
@@ -101,7 +101,7 @@ The latest successful CI inventory artifact was generated from PR head `4def7199
 - BSD-3-Clause: 1 package (`source-map-js`)
 - 0BSD: 1 package (`tslib`)
 
-The inventory was generated at `2026-11-30T18:09:18Z`. Nine installed packages report license metadata but no common license file in the installed package tree:
+The latest inventory was generated at `2026-11-30T18:20:39Z`. Nine installed packages report license metadata but no common license file in the installed package tree:
 
 | Package | Exact installed version | Declared license | Upstream repository |
 | --- | --- | --- | --- |
