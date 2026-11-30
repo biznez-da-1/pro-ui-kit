@@ -13,6 +13,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       ref={ref}
+      aria-invalid={error || undefined}
       className={cn(
         "min-h-24 w-full resize-y rounded-xl border bg-neutral-950 px-3 py-2 text-sm text-white",
         "placeholder:text-neutral-500",
