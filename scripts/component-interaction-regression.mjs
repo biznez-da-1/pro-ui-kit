@@ -72,6 +72,40 @@ try {
   await page.keyboard.press("Enter");
   await commandMenu.waitFor({ state: "detached" });
 
+  // Core form controls update their controlled state.
+  const checkbox = page.getByRole("checkbox", { name: "Enable notifications" });
+  await checkbox.uncheck();
+  await page.getByText("State: unchecked").waitFor();
+  await checkbox.check();
+  await page.getByText("State: checked").waitFor();
+
+  const switchControl = page.getByRole("switch", { name: "Enable premium mode" });
+  await switchControl.uncheck();
+  await page.getByText("Premium mode: OFF").waitFor();
+  await switchControl.check();
+  await page.getByText("Premium mode: ON").waitFor();
+
+  await page.getByRole("radio", { name: "Team" }).check();
+  await page.getByText("Selected: team").waitFor();
+
+  await page.locator("select").selectOption("next");
+  await page.getByText("Selected framework: next").waitFor();
+
+  const slider = page.getByRole("slider", { name: "Slider" });
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByText("Value: 66").waitFor();
+
+  await page.getByPlaceholder("Write a message...").fill("hello");
+  await page.getByText("Characters: 5").waitFor();
+
+  // Toast notification announces status and can be dismissed.
+  await page.getByRole("button", { name: "Toast", exact: true }).click();
+  const toast = page.getByRole("status").filter({ hasText: "Your action was completed." });
+  await toast.waitFor();
+  await toast.getByRole("button", { name: "Close notification" }).click();
+  await toast.waitFor({ state: "detached" });
+
   // Tabs switch the visible panel.
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
@@ -98,7 +132,7 @@ try {
       "dropdown menu supports keyboard, Escape, and selection",
       "popover supports keyboard, Escape, opens, and closes",
       "dialog opens, Escape closes, and Cancel closes",
-      "command menu supports keyboard navigation and selection",\n      "tabs switch",
+      "command menu supports keyboard navigation and selection",\n      "checkbox, switch, radio, select, slider, and textarea update",\n      "toast announces and dismisses",\n      "tabs switch",
       "component search filters and clears",
       "no React hydration error #418",
     ],
