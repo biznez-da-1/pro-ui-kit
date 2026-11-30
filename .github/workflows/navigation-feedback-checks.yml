@@ -8,9 +8,6 @@ on:
       - "src/components/ui/Stepper.tsx"
       - "src/components/ui/Toast.tsx"
       - ".github/workflows/navigation-feedback-checks.yml"
-  push:
-    branches:
-      - "audit/navigation-feedback-batch-4"
 
 permissions:
   contents: read
