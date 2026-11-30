@@ -1,0 +1,72 @@
+name: Component Interaction Regression
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: component-interaction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Start production server
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/pro-ui-kit-server.log 2>&1 &
+          echo $! > /tmp/pro-ui-kit-server.pid
+
+      - name: Wait for production server
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/pro-ui-kit-server.log
+          exit 1
+
+      - name: Run browser interaction regression
+        run: node scripts/component-interaction-regression.mjs
+        env:
+          BASE_URL: http://127.0.0.1:3000
+
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-interaction-server-log
+          path: /tmp/pro-ui-kit-server.log
+          retention-days: 14
