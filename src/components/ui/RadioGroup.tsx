@@ -31,6 +31,7 @@ export function RadioGroup({
   disabled = false,
   className,
 }: RadioGroupProps) {
+  const groupId = React.useId();
   const [internalValue, setInternalValue] = React.useState(
     defaultValue ?? "",
   );
@@ -59,7 +60,7 @@ export function RadioGroup({
       )}
     >
       {options.map((option) => {
-        const id = `${name ?? "radio-group"}-${option.value}`;
+        const id = `${groupId}-${option.value}`;
         const optionDisabled = disabled || option.disabled;
 
         return (
