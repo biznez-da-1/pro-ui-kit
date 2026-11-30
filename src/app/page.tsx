@@ -145,15 +145,17 @@ function DemoShell({
   name,
   description,
   children,
+  className,
 }: {
   name: string;
   description: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <section
       id={`component-${name.toLowerCase().replace(/\s+/g, "-")}`}
-      className="scroll-mt-24"
+      className={`scroll-mt-24 ${className ?? ""}`}
     >
       <Card variant="glass">
         <CardHeader>
@@ -1346,6 +1348,13 @@ export function Example() {
                       key={name}
                       name={name}
                       description={descriptions[name]}
+                      className={
+                        (name === "Popover" && popoverOpen) ||
+                        (name === "Dialog" && dialogOpen) ||
+                        (name === "Sheet" && sheetOpen)
+                          ? "relative z-[60]"
+                          : undefined
+                      }
                     >
                       {demoFor(name)}
                     </DemoShell>
