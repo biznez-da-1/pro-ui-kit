@@ -34,6 +34,8 @@ export function DropdownMenu({
   React.useEffect(() => {
     if (!open) return;
 
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
+
     const handlePointerDown = (event: PointerEvent) => {
       if (
         menuRef.current &&
@@ -46,6 +48,7 @@ export function DropdownMenu({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        menuRef.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
       }
     };
 
@@ -115,6 +118,19 @@ export function DropdownMenu({
       {open && (
         <div
           role="menu"
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+            const menuItems = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])'));
+            if (menuItems.length === 0) return;
+            const currentIndex = menuItems.indexOf(document.activeElement as HTMLButtonElement);
+            let nextIndex = currentIndex;
+            if (event.key === "ArrowDown") nextIndex = (currentIndex + 1 + menuItems.length) % menuItems.length;
+            else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + menuItems.length) % menuItems.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = menuItems.length - 1;
+            event.preventDefault();
+            menuItems[nextIndex]?.focus();
+          }}
           className={cn(
             "absolute z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 p-1 shadow-2xl",
             align === "right" ? "right-0" : "left-0",
