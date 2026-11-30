@@ -234,6 +234,9 @@ jobs:
           const components = entries.filter((entry) => entry.startsWith(componentPrefix) && entry.endsWith(".tsx") && !entry.slice(componentPrefix.length).includes("/"));
           if (components.length !== 40) throw new Error("Expected 40 component source files, found " + components.length);
           if (!entries.includes("pro-ui-kit-v1-preview/RELEASE-BLOCKER.txt")) throw new Error("Missing release blocker notice");
+          if (!entries.includes("pro-ui-kit-v1-preview/THIRD-PARTY-NOTICES.md")) throw new Error("Missing third-party notices");
+          const notices = fs.readFileSync("dist/pro-ui-kit-source/THIRD-PARTY-NOTICES.md", "utf8");
+          if (!notices.includes("Copyright (c) 2026 Marvin Kaunda") || !notices.includes("MIT License")) throw new Error("Third-party MIT notice is incomplete");
           const bytes = fs.readFileSync(archive);
           if (bytes.readUInt32LE(0) !== 0x04034b50) throw new Error("Invalid ZIP local header");
           if (!fs.existsSync(archive + ".sha256")) throw new Error("Missing SHA-256 manifest");
