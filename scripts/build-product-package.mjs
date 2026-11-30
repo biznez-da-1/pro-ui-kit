@@ -27,6 +27,8 @@ const sharedTarget = path.join(output, "src", "lib", "cn.ts");
 fs.mkdirSync(uiTarget, { recursive: true });
 fs.mkdirSync(path.dirname(sharedTarget), { recursive: true });
 fs.cpSync(uiSource, uiTarget, { recursive: true });
+// The barrel export is required for the documented package import path.
+fs.copyFileSync(path.join(uiSource, "index.ts"), path.join(uiTarget, "index.ts"));
 fs.copyFileSync(sharedSource, sharedTarget);
 
 // Remove the source repository alias from copied component files.
@@ -129,4 +131,9 @@ This bundle is a generated source folder only. ZIP creation, commercial license 
 `);
 
 console.log(`Package source generated: ${output}`);
-console.log(`Components included: ${fs.readdirSync(uiTarget).filter(name => name.endsWith(".tsx")).length}`);
+const componentCount = fs.readdirSync(uiTarget).filter(name => name.endsWith(".tsx")).length;
+if (!fs.existsSync(path.join(uiTarget, "index.ts"))) {
+  throw new Error("Generated package is missing the component barrel export (index.ts).");
+}
+console.log(`Components included: ${componentCount}`);
+console.log("Barrel export included: yes");
