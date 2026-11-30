@@ -74,6 +74,20 @@ The latest successful CI inventory artifact was generated from PR head `4def7199
 - BSD-3-Clause: 1 package (`source-map-js`)
 - 0BSD: 1 package (`tslib`)
 
-Nine installed packages report license metadata but no common license file in the inventory: `@alloc/quick-lru`, `binary-extensions`, `camelcase-css`, `clsx`, `dlv`, `escalade`, `is-binary-path`, `object-assign`, and `postcss-selector-parser`. This is not by itself proof of a licensing defect, but reviewers must obtain and verify the exact license text/notice for each before release. In particular, review the CC-BY-4.0 attribution obligations for `caniuse-lite`, and confirm whether any attribution is required in the customer-facing notices for dependencies that are installed as development/build dependencies. The inventory is generated from the clean-install dependency tree and does not include vendored `node_modules` in the customer ZIP.
+The inventory was generated at `2026-11-30T18:09:18Z`. Nine installed packages report license metadata but no common license file in the installed package tree:
+
+| Package | Exact installed version | Declared license | Upstream repository |
+| --- | --- | --- | --- |
+| `@alloc/quick-lru` | `5.3.0` | MIT | [aleclarson/quick-lru](https://github.com/aleclarson/quick-lru) |
+| `binary-extensions` | `2.3.0` | MIT | [sindresorhus/binary-extensions](https://github.com/sindresorhus/binary-extensions) |
+| `camelcase-css` | `2.0.1` | MIT | [stevenvachon/camelcase-css](https://github.com/stevenvachon/camelcase-css) |
+| `clsx` | `2.1.1` | MIT | [lukeed/clsx](https://github.com/lukeed/clsx) |
+| `dlv` | `1.1.3` | MIT | [developit/dlv](https://github.com/developit/dlv) |
+| `escalade` | `3.2.0` | MIT | [lukeed/escalade](https://github.com/lukeed/escalade) |
+| `is-binary-path` | `2.1.0` | MIT | [sindresorhus/is-binary-path](https://github.com/sindresorhus/is-binary-path) |
+| `object-assign` | `4.1.1` | MIT | [sindresorhus/object-assign](https://github.com/sindresorhus/object-assign) |
+| `postcss-selector-parser` | `6.1.6` | MIT | [postcss/postcss-selector-parser](https://github.com/postcss/postcss-selector-parser) |
+
+The missing installed license files do not by themselves prove a licensing defect, but the exact upstream license text and notice obligations must be verified for each pinned version. The inventory also identifies `caniuse-lite@1.0.30001829` as CC-BY-4.0 with a `LICENSE` file; its attribution requirements need specific review. The other non-MIT packages include `lucide-react@1.84.0` (ISC), `source-map-js@1.3.0` (BSD-3-Clause), and `tslib@2.9.1` (0BSD), each with a detected license file. Confirm whether any attribution is required in the customer-facing notices for dependencies installed as development/build dependencies. The inventory is generated from the clean-install dependency tree and does not include vendored `node_modules` in the customer ZIP.
 
 The JSON artifact is a screening report, not a complete notice bundle. Human review of actual license texts, attribution requirements, package inclusion/usage, and the final release archive remains a blocking release gate.
