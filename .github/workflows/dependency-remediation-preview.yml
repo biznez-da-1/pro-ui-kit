@@ -15,6 +15,7 @@ permissions:
 jobs:
   remediation-preview:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +26,18 @@ jobs:
         run: npm ci
       - name: Apply non-breaking audit fixes in runner workspace
         run: npm audit fix
+        continue-on-error: true
+      - name: Align Next.js ESLint config with Next.js 16
+        run: npm install --package-lock-only --ignore-scripts --save-dev eslint-config-next@16.4.6 eslint@^9
+        continue-on-error: true
+      - name: Install candidate dependency tree
+        run: npm ci
+        continue-on-error: true
+      - name: Validate TypeScript, lint, and production build
+        run: |
+          npx tsc --noEmit
+          npx eslint src
+          npm run build
         continue-on-error: true
       - name: Capture post-fix audit
         run: npm audit --json > audit-after.json || true
