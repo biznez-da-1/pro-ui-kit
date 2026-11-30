@@ -29,7 +29,7 @@ License labels above are based on upstream project declarations and general pack
 
 ## Automated inventory
 
-The CI workflow now runs `scripts/check-third-party-licenses.mjs` after `npm ci`. It reads the exact installed package versions from `package-lock.json` and each installed package manifest, records declared license metadata, repository references, and the presence of common license/notice files in `dist/third-party-license-inventory.json`, and fails when a package manifest or license declaration is missing. This includes transitive packages resolved by the lockfile. The report is a screening aid only: declared SPDX identifiers and the presence of a license file do not establish compatibility, satisfy every attribution obligation, or replace review of the actual license and notice text.
+The CI workflow runs `scripts/check-third-party-licenses.mjs` against the installed dependency tree of the generated customer source package, after its clean install and type-check. It reads exact installed package versions from that package's lockfile and manifests, records declared license metadata, repository references, and common license/notice file presence in `dist/third-party-license-inventory.json`, and fails when an installed package has neither license metadata nor a common license file. This includes installed transitive dependencies for the customer package, rather than unrelated application/build dependencies. The report is a screening aid only: declared SPDX identifiers and the presence of a license file do not establish compatibility, satisfy every attribution obligation, or replace review of the actual license and notice text.
 
 ## Required before sale
 
