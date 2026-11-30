@@ -42,7 +42,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Send buyer receipt and download instructions.
 
 ## Quality gates
-Verified on PR head `40e7711f9c876676dbaf3ab1e046d6a06396b954` by GitHub Actions on 2026-11-30: A11y Fix Validation run `46499315232`, Component Interaction Regression run `46499315271`, and Lint Script Validation run `46499315274`; all three completed successfully. The latest lint/package run also regenerated the customer source package, passed the fresh Vite and Next.js App Router consumer builds, verified the ZIP preview, and asserted that the full third-party MIT notice is present in the archive:
+Verified on code commit `40e7711f9c876676dbaf3ab1e046d6a06396b954` by GitHub Actions on 2026-11-30: A11y Fix Validation run `46499315232`, Component Interaction Regression run `46499315271`, and Lint Script Validation run `46499315274`; all three completed successfully. The subsequent documentation-only deployment-readiness update is commit `9af84be2611de5c676c13a09470eaa0f6653c6b3`. The latest lint/package run also regenerated the customer source package, passed the fresh Vite and Next.js App Router consumer builds, verified the ZIP preview, and asserted that the full third-party MIT notice is present in the archive:
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
