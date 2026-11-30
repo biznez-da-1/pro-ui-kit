@@ -131,7 +131,7 @@ The package includes example \`tailwind.config.js\`, \`postcss.config.mjs\`, and
 npx tsc --noEmit
 \`\`\`
 
-This is a generated source folder. Create a clearly marked preview archive with the separate `npm run product:zip` command. Commercial license text, payment, customer records, delivery, publishing, and deployment are not included.
+This is a generated source folder. Create a clearly marked preview archive with the separate \`npm run product:zip\` command. Commercial license text, payment, customer records, delivery, publishing, and deployment are not included.
 `);
 
 console.log(`Package source generated: ${output}`);
