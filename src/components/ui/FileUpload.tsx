@@ -55,7 +55,7 @@ export function FileUpload({
   };
 
   const handleDrop = (
-    event: React.DragEvent<HTMLDivElement>,
+    event: React.DragEvent<HTMLLabelElement>,
   ) => {
     event.preventDefault();
 
