@@ -20,17 +20,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     const hasValue = currentValue.length > 0;
     const inputRef = React.useRef<HTMLInputElement>(null);
 
-    const setInputRef = React.useCallback(
-      (node: HTMLInputElement | null) => {
-        inputRef.current = node;
-        if (typeof ref === "function") {
-          ref(node);
-        } else if (ref) {
-          (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
-        }
-      },
-      [ref],
-    );
+    React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, [ref]);
 
     const handleClear = () => {
       if (!isControlled) {
@@ -53,7 +43,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           aria-hidden="true"
         />
         <input
-          ref={setInputRef}
+          ref={inputRef}
           type="search"
           value={isControlled ? value : undefined}
           defaultValue={isControlled ? undefined : defaultValue}
