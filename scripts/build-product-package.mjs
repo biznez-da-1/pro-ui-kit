@@ -55,7 +55,10 @@ const packageJson = {
   devDependencies: {
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
-    typescript: "^5.0.0"
+    typescript: "^5.0.0",
+    tailwindcss: "^3.4.1",
+    postcss: "^8.0.0",
+    autoprefixer: "^10.0.0"
   }
 };
 
@@ -75,7 +78,7 @@ fs.writeFileSync(path.join(output, "tsconfig.json"), JSON.stringify({
   include: ["src/**/*.ts", "src/**/*.tsx"]
 }, null, 2) + "\n");
 
-fs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
+fs.writeFileSync(path.join(output, "tailwind.config.js"), `/** @type {import("tailwindcss").Config} */\nmodule.exports = {\n  content: ["./src/**/*.{js,ts,jsx,tsx}"],\n  theme: { extend: {} },\n  plugins: [],\n};\n`);\nfs.writeFileSync(path.join(output, "postcss.config.mjs"), `export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n`);\nconst stylesTarget = path.join(output, "src", "styles");\nfs.mkdirSync(stylesTarget, { recursive: true });\nfs.writeFileSync(path.join(stylesTarget, "tailwind.css"), `@tailwind base;\n@tailwind components;\n@tailwind utilities;\n`);\n\nfs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
 
 This is an editable React component source bundle. It is not a published npm package.
 
@@ -83,7 +86,7 @@ This is an editable React component source bundle. It is not a published npm pac
 
 \`\`\`bash
 npm install clsx tailwind-merge framer-motion lucide-react
-npm install -D typescript @types/react @types/react-dom
+npm install -D typescript @types/react @types/react-dom tailwindcss postcss autoprefixer
 \`\`\`
 
 ## Copy into your app
