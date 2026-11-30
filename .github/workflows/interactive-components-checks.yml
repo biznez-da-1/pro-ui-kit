@@ -1,0 +1,49 @@
+name: Interactive component checks
+
+on:
+  pull_request:
+    paths:
+      - "src/components/ui/Accordion.tsx"
+      - "src/components/ui/CommandMenu.tsx"
+      - "src/components/ui/Tooltip.tsx"
+      - ".github/workflows/interactive-components-checks.yml"
+  push:
+    branches:
+      - "audit/interactive-components-batch-3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interactive-components-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate interactive components
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: ESLint changed components
+        run: >-
+          npx eslint
+          src/components/ui/Accordion.tsx
+          src/components/ui/CommandMenu.tsx
+          src/components/ui/Tooltip.tsx
+
+      - name: Production build
+        run: npm run build
