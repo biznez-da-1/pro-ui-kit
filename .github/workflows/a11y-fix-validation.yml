@@ -76,7 +76,12 @@ jobs:
           ];
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
           console.log(`Axe: ${results.violations.length} violation types; runtime errors: ${runtimeErrors.length}`);
+          const failed = !response?.ok() || results.violations.length > 0 || runtimeErrors.length > 0;
           await browser.close();
+          if (failed) {
+            console.error('Accessibility validation failed: HTTP error, Axe violations, or runtime errors detected.');
+            process.exitCode = 1;
+          }
           EOF
       - name: Upload accessibility report
         if: always()
