@@ -14,9 +14,9 @@ export interface FileUploadProps {
 }
 
 function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 export function FileUpload({
@@ -28,6 +28,7 @@ export function FileUpload({
   disabled = false,
 }: FileUploadProps) {
   const picker = React.useRef<HTMLInputElement>(null);
+  const selectionRef = React.useRef<File[]>([]);
   const [selection, setSelection] = React.useState<File[]>([]);
   const [hovering, setHovering] = React.useState(false);
   const [oversize, setOversize] = React.useState<string[]>([]);
@@ -42,13 +43,15 @@ export function FileUpload({
       : incoming;
 
     setOversize(rejected.map((file) => file.name));
-    const next = multiple ? [...selection, ...valid] : valid.slice(0, 1);
+    const next = multiple ? selectionRef.current.concat(valid) : valid.slice(0, 1);
+    selectionRef.current = next;
     setSelection(next);
     onFilesChange?.(next);
   };
 
   const removeSelected = (fileToRemove: File) => {
-    const next = selection.filter((file) => file !== fileToRemove);
+    const next = selectionRef.current.filter((file) => file !== fileToRemove);
+    selectionRef.current = next;
     setSelection(next);
     onFilesChange?.(next);
   };
@@ -124,7 +127,7 @@ export function FileUpload({
         <div className="rounded-lg border border-red-900/50 bg-red-950/30 p-3 text-sm text-red-300" role="status" aria-live="polite">
           <p>Some files were too large and weren't added:</p>
           <ul className="mt-1 list-disc pl-5">
-            {oversize.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
+            {oversize.map((name, index) => <li key={name + "-" + index}>{name}</li>)}
           </ul>
           <p className="mt-1">Maximum file size: {formatFileSize(maxSize)}.</p>
         </div>
@@ -134,7 +137,7 @@ export function FileUpload({
         <ul className="space-y-2" aria-label="Selected files">
           {selection.map((file, index) => (
             <li
-              key={`${file.name}-${file.lastModified}-${index}`}
+              key={file.name + "-" + file.lastModified + "-" + index}
               className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2.5"
             >
               <div className="min-w-0 flex-1">
@@ -145,7 +148,7 @@ export function FileUpload({
                 type="button"
                 disabled={disabled}
                 onClick={() => removeSelected(file)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={"Remove " + file.name}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
