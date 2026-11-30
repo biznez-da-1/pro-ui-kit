@@ -38,7 +38,7 @@ export function Tooltip({
   );
 
   return (
-    <span
+    <div
       className="relative inline-flex"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={(event) => {
@@ -71,6 +71,6 @@ export function Tooltip({
           {content}
         </span>
       )}
-    </span>
+    </div>
   );
 }
