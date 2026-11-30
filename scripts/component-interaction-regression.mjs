@@ -71,7 +71,7 @@ try {
   await page.getByRole("button", { name: "Open Dialog" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm purchase" });
   await dialog.waitFor();
-  const dialogClose = dialog.getByRole("button", { name: "Close dialog" });
+  const dialogClose = dialog.getByRole("button", { name: "Close dialog" }).nth(1);
   await dialogClose.focus();
   await page.keyboard.press("Shift+Tab");
   if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Continue") {
@@ -155,7 +155,7 @@ try {
   await sheetSection.getByRole("button", { name: "Open Sheet" }).click();
   const sheet = page.getByRole("dialog", { name: "Component settings" });
   await sheet.waitFor();
-  const sheetClose = sheet.getByRole("button", { name: "Close sheet" });
+  const sheetClose = sheet.getByRole("button", { name: "Close sheet" }).nth(1);
   await sheetClose.focus();
   await page.keyboard.press("Shift+Tab");
   if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Save changes") {
