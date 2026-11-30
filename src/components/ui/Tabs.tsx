@@ -20,7 +20,9 @@ export function Tabs({
 }: TabsProps) {
   const baseId = React.useId();
   const [activeTab, setActiveTab] = React.useState(
-    defaultTab ?? tabs[0]?.id,
+    defaultTab && tabs.some((tab) => tab.id === defaultTab)
+      ? defaultTab
+      : tabs[0]?.id,
   );
 
   const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
