@@ -29,6 +29,10 @@ export function CommandMenu({
 }: CommandMenuProps) {
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const previouslyFocusedRef = React.useRef<HTMLElement | null>(null);
+  const generatedId = React.useId();
+  const resultsId = `${generatedId}-results`;
 
   const filtered = items.filter((item) => {
     const search = query.toLowerCase();
@@ -39,52 +43,67 @@ export function CommandMenu({
     );
   });
 
+  const getOptionId = (index: number) =>
+    `${generatedId}-option-${index}`;
+
   React.useEffect(() => {
     if (!open) return;
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
     setQuery("");
     setActiveIndex(0);
+    requestAnimationFrame(() => inputRef.current?.focus());
+
+    return () => {
+      previouslyFocusedRef.current?.focus();
+      previouslyFocusedRef.current = null;
+    };
   }, [open]);
 
   React.useEffect(() => {
-    if (!open) return;
+    setActiveIndex((index) =>
+      filtered.length === 0
+        ? 0
+        : Math.min(index, filtered.length - 1),
+    );
+  }, [filtered.length]);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+  const handleInputKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      event.preventDefault();
+      inputRef.current?.focus();
+      return;
+    }
+
+    if (event.key === "ArrowDown" && filtered.length > 0) {
+      event.preventDefault();
+      setActiveIndex((index) => (index + 1) % filtered.length);
+    } else if (event.key === "ArrowUp" && filtered.length > 0) {
+      event.preventDefault();
+      setActiveIndex(
+        (index) => (index - 1 + filtered.length) % filtered.length,
+      );
+    } else if (event.key === "Enter") {
+      const item = filtered[activeIndex];
+      if (item) {
+        event.preventDefault();
+        item.onSelect();
         onClose();
-        return;
       }
-
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        setActiveIndex((index) =>
-          Math.min(index + 1, Math.max(filtered.length - 1, 0)),
-        );
-      }
-
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setActiveIndex((index) => Math.max(index - 1, 0));
-      }
-
-      if (event.key === "Enter") {
-        event.preventDefault();
-
-        const item = filtered[activeIndex];
-
-        if (item) {
-          item.onSelect();
-          onClose();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, filtered, activeIndex, onClose]);
+    }
+  };
 
   if (!open) return null;
 
@@ -98,6 +117,7 @@ export function CommandMenu({
       <button
         type="button"
         aria-label="Close command menu"
+        tabIndex={-1}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -115,12 +135,20 @@ export function CommandMenu({
           />
 
           <input
-            autoFocus
+            ref={inputRef}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls={resultsId}
+            aria-activedescendant={
+              filtered[activeIndex] ? getOptionId(activeIndex) : undefined
+            }
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
               setActiveIndex(0);
             }}
+            onKeyDown={handleInputKeyDown}
             placeholder={placeholder}
             className="h-14 min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
           />
@@ -130,7 +158,12 @@ export function CommandMenu({
           </kbd>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div
+          id={resultsId}
+          role="listbox"
+          aria-label="Command results"
+          className="max-h-80 overflow-y-auto p-2"
+        >
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
               <Command
@@ -153,7 +186,11 @@ export function CommandMenu({
               return (
                 <button
                   key={item.id}
+                  id={getOptionId(index)}
                   type="button"
+                  role="option"
+                  aria-selected={active}
+                  tabIndex={-1}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => {
                     item.onSelect();
@@ -161,6 +198,7 @@ export function CommandMenu({
                   }}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors",
+                    "focus:outline-none focus:ring-2 focus:ring-indigo-500",
                     active
                       ? "bg-neutral-900"
                       : "hover:bg-neutral-900/60",
