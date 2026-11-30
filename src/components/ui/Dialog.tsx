@@ -21,6 +21,7 @@ export function Dialog({
   children,
   className,
 }: DialogProps) {
+  const dialogId = React.useId();
   const dialogRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -80,8 +81,8 @@ export function Dialog({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "dialog-title" : undefined}
-      aria-describedby={description ? "dialog-description" : undefined}
+      aria-labelledby={title ? `${dialogId}-title` : undefined}
+      aria-describedby={description ? `${dialogId}-description` : undefined}
     >
       <button
         type="button"
@@ -111,7 +112,7 @@ export function Dialog({
           <div className="mb-5 pr-10">
             {title && (
               <h2
-                id="dialog-title"
+                id={`${dialogId}-title`}
                 className="text-xl font-semibold text-white"
               >
                 {title}
@@ -120,7 +121,7 @@ export function Dialog({
 
             {description && (
               <p
-                id="dialog-description"
+                id={`${dialogId}-description`}
                 className="mt-2 text-sm leading-6 text-neutral-400"
               >
                 {description}
