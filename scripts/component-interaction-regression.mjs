@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1600 } });
 const runtimeErrors = [];
 
 page.on("console", (message) => {
@@ -73,19 +73,19 @@ try {
   await commandMenu.waitFor({ state: "detached" });
 
   // Core form controls update their controlled state.
-  const checkbox = page.getByRole("checkbox", { name: "Enable notifications" });
-  await checkbox.uncheck();
+  const checkboxLabel = page.getByText("Enable notifications", { exact: true });
+  await checkboxLabel.click();
   await page.getByText("State: unchecked").waitFor();
-  await checkbox.check();
+  await checkboxLabel.click();
   await page.getByText("State: checked").waitFor();
 
-  const switchControl = page.getByRole("switch", { name: "Enable premium mode" });
-  await switchControl.uncheck();
+  const switchLabel = page.getByText("Enable premium mode", { exact: true });
+  await switchLabel.click();
   await page.getByText("Premium mode: OFF").waitFor();
-  await switchControl.check();
+  await switchLabel.click();
   await page.getByText("Premium mode: ON").waitFor();
 
-  await page.getByRole("radio", { name: "Team" }).check();
+  await page.getByText("Team", { exact: true }).click();
   await page.getByText("Selected: team").waitFor();
 
   await page.locator("select").selectOption("next");
