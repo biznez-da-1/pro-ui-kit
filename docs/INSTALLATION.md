@@ -2,17 +2,19 @@
 
 ## Requirements
 
-- Node.js: use a current LTS version compatible with the Next.js dependency declared in `package.json`.
+- Node.js 22 LTS.
 - Git.
-- npm (commands below use npm; other package managers may work).
+- npm.
 
 ## Clone and install
 
 ```bash
 git clone https://github.com/biznez-da-1/pro-ui-kit.git
 cd pro-ui-kit
-npm install
+npm ci
 ```
+
+Use `npm ci` for a reproducible install from the committed lockfile. Use `npm install` only when intentionally changing dependencies.
 
 ## Run locally
 
@@ -38,22 +40,31 @@ npm run start
 
 ## Lint and type-check
 
-The current package script defines `npm run lint` as `next lint`. The repository uses Next.js 16 while its lint script and ESLint configuration may require adjustment; if that command errors, report the exact error rather than treating it as a component failure.
-
-TypeScript can be checked with:
+The repository uses the ESLint 9 flat configuration with the Next.js 16 presets:
 
 ```bash
+npm run lint
 npx tsc --noEmit
 ```
 
+## Dependency security
+
+Check for known moderate-or-higher dependency vulnerabilities with:
+
+```bash
+npm audit --audit-level=moderate
+```
+
+The scheduled dependency audit workflow also runs in GitHub Actions.
+
 ## Importing components into another app
 
-This repository is not currently published to npm. Components can be copied from `src/components/ui` into your application and adapted as needed. When copying, also review the component's imports and shared helper `src/lib/cn.ts` (or the current `cn` helper location), and ensure your target app has the dependencies it uses, such as `clsx`, `tailwind-merge`, `framer-motion`, or `lucide-react`.
+This repository is not currently published to npm. Components can be copied from `src/components/ui` into your application and adapted as needed. When copying, also review the component's imports and shared helper `src/lib/cn.ts`, and ensure your target app has the dependencies it uses, such as `clsx`, `tailwind-merge`, `framer-motion`, or `lucide-react`.
 
 The source currently uses the `@/` import alias. Configure the same alias in your target app, or rewrite imports to relative paths.
 
 ## Troubleshooting
 
 - **Port 3000 is occupied:** Next.js may offer another port; use the URL shown in the terminal.
-- **Dependency errors:** Confirm your Node version and run `npm install` again.
-- **Build or lint errors:** Save the full terminal output. Fix the actual reported issue before assuming it is unrelated.
+- **Dependency errors:** Confirm Node.js 22 is installed, then run `npm ci`.
+- **Build or lint errors:** Save the full terminal output and fix the reported issue before treating the component as ready.
