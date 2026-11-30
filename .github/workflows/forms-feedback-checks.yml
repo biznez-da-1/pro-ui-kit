@@ -11,9 +11,6 @@ on:
       - "src/components/ui/Textarea.tsx"
       - "src/components/ui/Select.tsx"
       - ".github/workflows/forms-feedback-checks.yml"
-  push:
-    branches:
-      - "audit/forms-feedback-batch-5"
 
 permissions:
   contents: read
