@@ -409,7 +409,14 @@ export default function Home() {
       case "Select":
         return (
           <div className="max-w-md space-y-3">
+            <label
+              htmlFor="framework-select"
+              className="block text-sm font-medium text-zinc-300"
+            >
+              Framework
+            </label>
             <Select
+              id="framework-select"
               value={selectValue}
               onChange={(event) => setSelectValue(event.target.value)}
             >
@@ -543,7 +550,7 @@ export default function Home() {
                 },
               ]}
               footer={
-                <div className="text-xs text-zinc-500">
+                <div className="text-xs text-zinc-400">
                   {sidebarCollapsed ? "v1" : "Pro UI Kit v1.0"}
                 </div>
               }
@@ -664,9 +671,9 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <DropdownMenu
               trigger={
-                <Button variant="outline">
-                  Actions <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
+                <span className="inline-flex items-center rounded-lg border border-white/10 px-3 py-2 text-sm text-zinc-300">
+                  Actions <ChevronRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </span>
               }
               items={[
                 {
@@ -755,9 +762,11 @@ export default function Home() {
             <Tooltip content="Settings" side="right">
               <button
                 type="button"
+                aria-label="Settings"
+                title="Settings"
                 className="rounded-lg border border-white/10 p-3 text-zinc-300"
               >
-                <Settings size={18} />
+                <Settings size={18} aria-hidden="true" />
               </button>
             </Tooltip>
           </div>
@@ -841,7 +850,7 @@ export default function Home() {
       case "Progress":
         return (
           <div className="max-w-xl space-y-4">
-            <Progress value={progress} max={100} showLabel />
+            <Progress value={progress} max={100} showLabel label="Demo progress" />
             <div className="flex gap-2">
               <Button
                 size="sm"
@@ -1182,7 +1191,7 @@ export function Example() {
             <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
               Build faster.
               <br />
-              <span className="text-zinc-500">Ship cleaner.</span>
+              <span className="text-zinc-400">Ship cleaner.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
@@ -1216,7 +1225,7 @@ export function Example() {
               </Button>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-2 text-xs text-zinc-500">
+            <div className="mt-8 flex flex-wrap justify-center gap-2 text-xs text-zinc-400">
               <Badge variant="info">React</Badge>
               <Badge variant="info">TypeScript</Badge>
               <Badge variant="info">Tailwind CSS</Badge>
@@ -1237,7 +1246,7 @@ export function Example() {
                 <div className="space-y-5">
                   {componentGroups.map((group) => (
                     <div key={group.name}>
-                      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
+                      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
                         {group.name}
                       </div>
 
@@ -1277,7 +1286,7 @@ export function Example() {
                     className="w-full sm:max-w-md"
                   />
 
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-zinc-400">
                     {filteredComponents.length} / {allComponents.length}
                   </div>
                 </div>
@@ -1390,7 +1399,7 @@ export function Example() {
             />
           </div>
 
-          <p className="mt-5 text-center text-sm text-zinc-600">
+          <p className="mt-5 text-center text-sm text-zinc-400">
             Checkout integration will be connected after the showcase is fully
             verified.
           </p>
@@ -1398,7 +1407,7 @@ export function Example() {
       </div>
 
       <footer className="border-t border-white/10 py-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>PRO UI KIT</div>
           <div>41 components · React · TypeScript · Tailwind</div>
         </div>
