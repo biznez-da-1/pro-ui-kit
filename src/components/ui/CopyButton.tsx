@@ -16,17 +16,34 @@ export function CopyButton({
   label = "Copy",
 }: CopyButtonProps) {
   const [copied, setCopied] = React.useState(false);
+  const [copyError, setCopyError] = React.useState("");
+  const timeoutRef = React.useRef<number | null>(null);
+
+  React.useEffect(
+    () => () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    },
+    [],
+  );
 
   const handleCopy = async () => {
+    setCopyError("");
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
 
-      window.setTimeout(() => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+      timeoutRef.current = window.setTimeout(() => {
         setCopied(false);
+        timeoutRef.current = null;
       }, 2000);
-    } catch (error) {
-      console.error("Failed to copy text:", error);
+    } catch {
+      setCopied(false);
+      setCopyError("Copy failed. Please copy manually.");
     }
   };
 
@@ -61,5 +78,10 @@ export function CopyButton({
         </>
       )}
     </button>
+    {copyError && (
+      <span role="status" aria-live="polite" className="sr-only">
+        {copyError}
+      </span>
+    )}
   );
 }
