@@ -104,7 +104,7 @@ export function RadioGroup({
               </span>
 
               {option.description && (
-                <span className="mt-0.5 block text-xs text-neutral-500">
+                <span className="mt-0.5 block text-xs text-neutral-400">
                   {option.description}
                 </span>
               )}
