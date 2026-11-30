@@ -16,8 +16,12 @@ try {
 
   await page.getByRole("heading", { name: /Build faster/i }).waitFor();
 
-  const nestedButtons = await page.locator("button button").count();
-  if (nestedButtons > 0) throw new Error(`Found ${nestedButtons} nested button element(s)`);
+  const nestedInteractive = await page.locator(
+    "button button, button a, a button, a a, button input, button select, button textarea, [role=button] button",
+  ).count();
+  if (nestedInteractive > 0) {
+    throw new Error(`Found ${nestedInteractive} nested interactive element(s)`);
+  }
 
   // Dropdown trigger must be one real button, not a button inside another button.
   await page.getByRole("button", { name: /Actions/ }).click();
