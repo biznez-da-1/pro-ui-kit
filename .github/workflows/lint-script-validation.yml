@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Inventory exact installed dependency licenses
+        run: node scripts/check-third-party-licenses.mjs
       - name: Run package lint script
         run: npm run lint
       - name: TypeScript check
