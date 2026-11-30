@@ -43,7 +43,7 @@ export function Stepper({
                     "border-indigo-500 bg-indigo-600 text-white",
                   !completed &&
                     !active &&
-                    "border-neutral-700 bg-neutral-950 text-neutral-500",
+                    "border-neutral-700 bg-neutral-950 text-neutral-400",
                 )}
                 aria-current={active ? "step" : undefined}
               >
@@ -63,14 +63,14 @@ export function Stepper({
                     "text-sm font-medium",
                     active || completed
                       ? "text-white"
-                      : "text-neutral-500",
+                      : "text-neutral-400",
                   )}
                 >
                   {step.label}
                 </p>
 
                 {step.description && (
-                  <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  <p className="mt-1 text-xs leading-5 text-neutral-400">
                     {step.description}
                   </p>
                 )}
