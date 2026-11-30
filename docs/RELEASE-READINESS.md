@@ -21,7 +21,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Complete legal review and finalize/publish customer-facing license wording, including updates, support, refunds, governing law, warranties, and liability terms. Business-model approval is not legal approval of the contract.
 - [x] Automated exact-installed-version license metadata inventory passes in CI for the generated customer package; review the generated report before each release. See `scripts/check-third-party-licenses.mjs` and `docs/THIRD-PARTY-REVIEW.md`.
 - [ ] Complete human review of actual license texts, required notices, and compatibility for the final archive; the automated inventory is a screening aid, not legal clearance.
-- [ ] Confirm original component source ownership/provenance and review any demo assets or copied snippets.
+- [ ] Complete owner source-provenance attestation and review any demo assets or copied snippets. Use `docs/SOURCE-PROVENANCE-ATTESTATION-DRAFT.md`; leave uncertain statements unchecked and obtain legal review.
 - [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
 - [ ] Provide a clear license file and buyer-facing license summary.
 
