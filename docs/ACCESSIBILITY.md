@@ -40,4 +40,8 @@ For changes to interactive components, check:
 - [ ] Reduced-motion behavior when relevant.
 - [ ] No console errors or obvious regressions.
 
+## Automated baseline
+
+The production homepage axe workflow currently reports **0 violations across 45 passing rules**. The Playwright regression workflow also exercises selected keyboard, overlay, form-control, file-upload, and responsive-navigation states. These checks are a useful baseline, not a certification of every component, screen-reader combination, or possible component state.
+
 Use this guide as a baseline. Accessibility needs should be tested in the actual component and app context.
