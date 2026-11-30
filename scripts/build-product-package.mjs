@@ -93,9 +93,10 @@ npm install -D typescript @types/react @types/react-dom tailwindcss postcss auto
 
 Copy \`src/components/ui\` and \`src/lib/cn.ts\` into your app. Preserve the folder structure. The generator rewrites the showcase helper alias to a relative import, so no project-specific alias is needed. The source includes an index barrel export.
 
-## Tailwind
+## Tailwind CSS v3
 
-Ensure Tailwind scans your application and copied component source files. For a Tailwind v3 app, include the component folder in the \`content\` array in \`tailwind.config.js\`.
+The package includes example \\`tailwind.config.js\\`, \\`postcss.config.mjs\\`, and \\`src/styles/tailwind.css\\`. Merge these settings into your existing Tailwind configuration rather than overwriting it. Import the CSS entry point in your app (for Next.js App Router, import it from your root layout). The content glob scans \\`src/**/*.{js,ts,jsx,tsx}\\`, so keep the copied component source under \\`src\\`.
+
 
 ## Type check
 
