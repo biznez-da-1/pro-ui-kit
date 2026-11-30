@@ -55,7 +55,7 @@ export function FileUpload({
   };
 
   const handleDrop = (
-    event: React.DragEvent<HTMLDivElement>,
+    event: React.DragEvent<HTMLLabelElement>,
   ) => {
     event.preventDefault();
 
@@ -67,24 +67,8 @@ export function FileUpload({
 
   return (
     <div className={cn("w-full", className)}>
-      <div
-        role="button"
-        tabIndex={disabled ? -1 : 0}
+      <label
         aria-disabled={disabled}
-        onClick={() => {
-          if (!disabled) {
-            inputRef.current?.click();
-          }
-        }}
-        onKeyDown={(event) => {
-          if (
-            !disabled &&
-            (event.key === "Enter" || event.key === " ")
-          ) {
-            event.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
         onDragOver={(event) => {
           event.preventDefault();
 
@@ -109,7 +93,7 @@ export function FileUpload({
           multiple={multiple}
           disabled={disabled}
           onChange={handleInputChange}
-          className="hidden"
+          className="sr-only"
         />
 
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 text-neutral-400">
@@ -125,7 +109,7 @@ export function FileUpload({
             ? `Accepted: ${accept}`
             : "Select a file from your device"}
         </p>
-      </div>
+      </label>
 
       {files.length > 0 && (
         <div className="mt-3 space-y-2">

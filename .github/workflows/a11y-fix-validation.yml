@@ -1,0 +1,94 @@
+name: A11y Fix Validation
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install axe and browser runner
+        run: npm install --no-save @playwright/test @axe-core/playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx eslint src
+      - name: Production build
+        run: npm run build
+      - name: Start production server
+        run: |
+          npm run start > /tmp/next-server.log 2>&1 &
+          echo $! > /tmp/next-server.pid
+      - name: Wait for server
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/next-server.log
+          exit 1
+      - name: Scan homepage with axe
+        run: |
+          mkdir -p a11y-report
+          node --input-type=module <<'EOF'
+          import { chromium } from '@playwright/test';
+          import AxeBuilder from '@axe-core/playwright';
+          import fs from 'node:fs';
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext();
+          const page = await context.newPage();
+          const runtimeErrors = [];
+          page.on('pageerror', err => runtimeErrors.push(err.message));
+          const response = await page.goto('http://127.0.0.1:3000/', { waitUntil: 'networkidle' });
+          const results = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+            .analyze();
+          fs.writeFileSync('a11y-report/axe-results.json', JSON.stringify(results, null, 2));
+          const lines = [
+            '# A11y validation report',
+            '',
+            `- HTTP status: ${response?.status()}`,
+            `- Runtime errors: ${runtimeErrors.length}`,
+            `- Violations: ${results.violations.length}`,
+            `- Passes: ${results.passes.length}`,
+            `- Incomplete/manual-review checks: ${results.incomplete.length}`,
+            '',
+            ...results.violations.flatMap(v => [
+              `## [${v.impact}] ${v.id} — ${v.nodes.length} affected node(s)`,
+              v.help,
+              ...v.nodes.slice(0, 4).map(n => `- ${n.target.join(' ')}`),
+              ''
+            ])
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+          console.log(`Axe: ${results.violations.length} violation types; runtime errors: ${runtimeErrors.length}`);
+          await browser.close();
+          EOF
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-fix-validation
+          path: a11y-report/axe-results.json
+          retention-days: 14
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-server-log
+          path: /tmp/next-server.log
+          retention-days: 7

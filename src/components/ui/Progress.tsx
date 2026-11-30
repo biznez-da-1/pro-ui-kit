@@ -5,6 +5,7 @@ export interface ProgressProps {
   max?: number;
   className?: string;
   showLabel?: boolean;
+  label?: string;
 }
 
 export function Progress({
@@ -12,6 +13,7 @@ export function Progress({
   max = 100,
   className,
   showLabel = false,
+  label = "Progress",
 }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
   const percentage = Math.min(
@@ -31,6 +33,7 @@ export function Progress({
       <div
         className="h-2 w-full overflow-hidden rounded-full bg-neutral-800"
         role="progressbar"
+        aria-label={label}
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={safeMax}
