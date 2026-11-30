@@ -42,7 +42,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Send buyer receipt and download instructions.
 
 ## Quality gates
-Verified on PR head `cf3b807d7ba6efba3bae1afd15854d8e54044b10` by GitHub Actions on 2026-11-30 (A11y Fix Validation run `46483765562`, Component Interaction Regression run `46483765652`, and Lint Script Validation run `46483765616`; all completed successfully):
+Verified on PR head `f584050e9136ae7c93842724d5955a2473cb2641` by GitHub Actions on 2026-11-30 (A11y Fix Validation run `46496606115`, Component Interaction Regression run `46496606145`, and Lint Script Validation run `46496606086`; all completed successfully). These latest runs include the documentation-only updates; the detailed package/build checks listed below were also exercised on the earlier code commit `cf3b807d7ba6efba3bae1afd15854d8e54044b10`:
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
