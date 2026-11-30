@@ -1,30 +1,34 @@
-# Commercial License Decision — Draft for Owner Approval
+# Commercial License — Approved Business Direction, Legal Draft Pending
 
-**No customer license is authorized by this draft.** Do not place it in a customer ZIP, call it an approved license, or accept payment until the owner approves the commercial terms and obtains any needed legal review.
+**Owner-approved business model:** The owner approved the commercial license direction below on 2026-11-30. This is approval of the business rules, not legal approval of final contract wording. Do not treat this document as a substitute for final legal review or publish it as the customer-facing license until that review is complete.
 
-## Recommended starting model for the USD $39 launch
+## Product pricing direction
 
-A simple, individual developer license is the easiest offer to explain and support.
+- Introductory price: **USD $39 one-time** for the first 100 customers.
+- Planned standard price: **USD $79 one-time** after the first 100 customers.
+- No subscription is planned for the initial offer.
+- These prices are not an active offer. Checkout and sales remain disabled until all release gates are complete and explicitly authorized.
 
-Proposed terms to review:
+## Approved license rules
 
-- One named individual developer may use the purchased source in their own projects and client projects.
-- Commercial end products are allowed, including websites and applications delivered to clients.
-- The buyer may modify the source for those projects.
-- The buyer may not resell, sublicense, publish, share, or redistribute the Pro UI Kit source itself, in original or modified form, as a standalone UI kit or competing component library.
-- The buyer may not share the purchase with a team or other developers under a single individual license.
-- No warranty, support promise, refund policy, governing law, or liability terms should be invented; each requires an explicit business decision and appropriate review.
+1. **License holder:** One individual developer per purchase.
+2. **Personal and professional use:** The license holder may use the included source in their own projects.
+3. **Client work:** Unlimited client projects are allowed.
+4. **Commercial end products:** Unlimited commercial websites and applications are allowed.
+5. **Modifications:** The license holder may modify the source for permitted projects.
+6. **Redistribution restriction:** The license holder may not resell, sublicense, publish, share, or redistribute the Pro UI Kit source itself, in original or modified form, as a standalone UI kit or competing component library.
+7. **No team sharing:** One individual purchase does not cover a team or other developers. Each additional developer needs their own individual license unless a separate team/agency license is introduced later.
 
-## Decisions required before final drafting
+## Terms still requiring a business decision and legal review
 
-1. **Who is covered?** One individual developer, or an entire company/team?
-2. **Client work?** May the buyer use components in unlimited paid client projects?
-3. **End products?** May the buyer ship unlimited commercial apps/sites?
-4. **Team access?** Separate seat licenses, or one purchase per team?
-5. **Redistribution boundary?** Confirm that source redistribution and resale as a component library are prohibited.
-6. **Updates and support?** Define the included update period and whether support is included.
-7. **Refunds and governing terms?** Set these with legal review and in line with applicable consumer law.
+Do not invent or imply any of the following until explicitly decided and reviewed:
+
+- Whether updates are included, and for how long.
+- Whether technical support is included, and its scope or duration.
+- Refund and cancellation policy, consistent with applicable consumer law.
+- Governing law, warranty disclaimers, liability limits, and other enforceable contract language.
+- Final buyer-facing license text and required notices.
 
 ## Release rule
 
-The proposed license is not approved. The release checklist must remain blocked until the owner explicitly approves the business terms and the final license text is reviewed.
+The license business model is approved, but the legal/customer-facing license is **not yet finalized**. Keep sales blocked until final terms are reviewed, the exact release archive and third-party notices are cleared, source ownership/provenance is confirmed, and checkout/delivery gates pass.
