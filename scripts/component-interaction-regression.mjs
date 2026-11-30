@@ -24,12 +24,30 @@ try {
   }
 
   // Dropdown trigger must be one real button, not a button inside another button.
-  await page.getByRole("button", { name: /Actions/ }).click();
+  const dropdownTrigger = page.getByRole("button", { name: /Actions/ });
+  await dropdownTrigger.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menu").waitFor();
+  if (await dropdownTrigger.getAttribute("aria-expanded") !== "true") {
+    throw new Error("Dropdown trigger did not expose its expanded state");
+  }
+  await page.keyboard.press("Escape");
+  await page.getByRole("menu").waitFor({ state: "detached" });
+  await dropdownTrigger.click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await page.getByText("Last action: Edit selected").waitFor();
 
+  // Popover supports keyboard activation and Escape dismissal.
+  const popoverTrigger = page.getByRole("button", { name: "Open Popover" });
+  await popoverTrigger.focus();
+  await page.keyboard.press("Space");
+  const keyboardPopover = page.getByRole("dialog").filter({ hasText: "Quick settings" });
+  await keyboardPopover.waitFor();
+  await page.keyboard.press("Escape");
+  await keyboardPopover.waitFor({ state: "detached" });
+
   // Popover trigger and action.
-  await page.getByRole("button", { name: "Open Popover" }).click();
+  await popoverTrigger.click();
   const popover = page.getByRole("dialog").filter({ hasText: "Quick settings" });
   await popover.waitFor();
   await popover.getByRole("button", { name: "Done" }).click();
@@ -38,6 +56,10 @@ try {
   // Dialog opens and closes.
   await page.getByRole("button", { name: "Open Dialog" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm purchase" });
+  await dialog.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Open Dialog" }).click();
   await dialog.waitFor();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await dialog.waitFor({ state: "detached" });
@@ -65,9 +87,9 @@ try {
     checks: [
       "homepage rendered",
       "no nested buttons",
-      "dropdown menu opens and selects",
-      "popover opens and closes",
-      "dialog opens and closes",
+      "dropdown menu supports keyboard, Escape, and selection",
+      "popover supports keyboard, Escape, opens, and closes",
+      "dialog opens, Escape closes, and Cancel closes",
       "tabs switch",
       "component search filters and clears",
       "no React hydration error #418",
