@@ -31,7 +31,21 @@ try {
   if (await dropdownTrigger.getAttribute("aria-expanded") !== "true") {
     throw new Error("Dropdown trigger did not expose its expanded state");
   }
+  await page.keyboard.press("ArrowDown");
+  if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Duplicate") {
+    throw new Error("Dropdown arrow navigation did not focus the next menu item");
+  }
+  await page.keyboard.press("ArrowUp");
+  if (await page.evaluate(() => document.activeElement?.textContent?.trim()) !== "Edit") {
+    throw new Error("Dropdown arrow navigation did not return to the first menu item");
+  }
   await page.keyboard.press("Escape");
+  if (await dropdownTrigger.getAttribute("aria-expanded") !== "false") {
+    throw new Error("Dropdown did not close on Escape");
+  }
+  if (await page.evaluate(() => document.activeElement?.getAttribute("aria-haspopup")) !== "menu") {
+    throw new Error("Dropdown did not restore focus to its trigger");
+  }
   await page.getByRole("menu").waitFor({ state: "detached" });
   await dropdownTrigger.click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
