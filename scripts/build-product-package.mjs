@@ -29,6 +29,15 @@ fs.mkdirSync(path.dirname(sharedTarget), { recursive: true });
 fs.cpSync(uiSource, uiTarget, { recursive: true });
 fs.copyFileSync(sharedSource, sharedTarget);
 
+// Remove the source repository alias from copied component files.
+for (const fileName of fs.readdirSync(uiTarget)) {
+  if (!fileName.endsWith(".tsx")) continue;
+  const filePath = path.join(uiTarget, fileName);
+  const source = fs.readFileSync(filePath, "utf8");
+  const rewritten = source.replaceAll('from "@/lib/cn"', 'from "../../lib/cn"');
+  fs.writeFileSync(filePath, rewritten);
+}
+
 const packageJson = {
   name: "pro-ui-kit-source",
   version: "1.0.0",
@@ -79,7 +88,7 @@ npm install -D typescript @types/react @types/react-dom
 
 ## Copy into your app
 
-Copy \`src/components/ui\` and \`src/lib/cn.ts\` into your app. Preserve the folder structure so the components' relative imports work. The source includes an index barrel export.
+Copy \`src/components/ui\` and \`src/lib/cn.ts\` into your app. Preserve the folder structure. The generator rewrites the showcase helper alias to a relative import, so no project-specific alias is needed. The source includes an index barrel export.
 
 ## Tailwind
 
