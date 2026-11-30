@@ -1,6 +1,12 @@
 # Release Readiness Checklist
 
-This checklist is the release gate for the Pro UI Kit paid product. Do not advertise the $49 purchase as available until every blocking item is verified.
+## Approved launch pricing direction
+- Introductory price: **USD $39 one-time** for the first 100 customers.
+- Planned standard price after the introductory allocation: **USD $79 one-time**.
+- These are pricing decisions, not an active offer. Do not accept payments or advertise availability until the release gates below are complete and checkout is explicitly enabled.
+- No subscription is planned for the initial offer.
+
+This checklist is the release gate for the Pro UI Kit paid product. Do not advertise the $39 purchase as available until every blocking item is verified.
 
 ## Product package
 - [ ] Build a clean, versioned ZIP that includes only customer-facing component source, shared utilities, required config examples, and documentation.
@@ -11,7 +17,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Verify the package installs/builds in a clean consumer project.
 
 ## Licensing and legal
-- [ ] Decide and publish the commercial license terms for the $49 product. Do not use or imply a license until its terms are reviewed and approved.
+- [ ] Decide and publish the commercial license terms for the $39 product. Do not use or imply a license until its terms are reviewed and approved.
 - [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
 - [ ] Provide a clear license file and buyer-facing license summary.
 
