@@ -63,6 +63,12 @@ This document is an engineering inventory, not legal advice or a representation 
 - This is repository-history evidence, not independent proof of authorship or a scan proving that no component source resembles or derives from external examples. Owner confirmation and review of any source material outside Git are still required.
 
 
+## What the customer source archive currently redistributes
+
+The current ZIP builder reads files from the generated source folder and explicitly skips `node_modules` and hidden files. The package generator copies the 40 component source files, the local `cn.ts` helper, configuration examples, and documentation; it does not copy third-party dependency implementation source. The generated `package.json` lists dependencies for the buyer to install separately. Therefore, the 97-package CI report describes the clean-install dependency tree used to test the package, not 97 third-party packages embedded in the customer ZIP. The CI report is still useful for identifying the licenses of packages customers will install, but it must not be described as an inventory of files bundled in the ZIP.
+
+The current generated ZIP contains no `node_modules` folder and no third-party license texts copied from installed dependencies. Before release, inspect the exact final archive and decide which dependency notices or attribution references should accompany the documentation. Do not copy third-party implementation files or datasets into the archive without checking their exact license terms. In particular, `caniuse-lite` is present in the CI dependency tree as a CC-BY-4.0 package, but it is not copied into the generated ZIP by the current generator. Any future inclusion or redistribution of its data would require a separate attribution assessment under the official [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode.en).
+
 ## Exact generated-package inventory review — 2026-11-30
 
 The latest successful CI inventory artifact was generated from PR head `4def7199b6fc0c27322b858c2023e7da6a8d617e` (workflow run [46481046753](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46481046753)). The report records 97 installed packages, zero unresolved packages, and one lockfile entry not installed on the CI runner. The declared SPDX license counts are:
