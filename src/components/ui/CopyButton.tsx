@@ -48,6 +48,7 @@ export function CopyButton({
   };
 
   return (
+    <>
     <button
       type="button"
       onClick={handleCopy}
@@ -83,5 +84,6 @@ export function CopyButton({
         {copyError}
       </span>
     )}
+    </>
   );
 }
