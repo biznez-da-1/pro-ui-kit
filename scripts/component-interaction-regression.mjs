@@ -188,6 +188,15 @@ try {
   });
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
+  // Drag-and-drop rejects files that do not match accepted extensions.
+  await page.locator("#component-fileupload [role=\"button\"]").evaluate((zone) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["unsupported"], "bad.txt", { type: "text/plain" }));
+    zone.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  });
+  await page.getByText("Some files didn't match the accepted file types and weren't added:").waitFor();
+  await page.getByText("1 file(s) selected: test.svg").waitFor();
+
   // Oversized files are rejected and the size limit is announced accessibly.
   await page.locator('#component-fileupload input[type="file"]').setInputFiles({
     name: "oversized.png",
