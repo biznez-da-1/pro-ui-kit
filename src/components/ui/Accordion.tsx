@@ -101,34 +101,25 @@ export function Accordion({
               />
             </button>
 
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={`${accordionId}-content-${item.id}`}
-                  initial={{
-                    height: 0,
-                    opacity: 0,
-                  }}
-                  animate={{
-                    height: "auto",
-                    opacity: 1,
-                  }}
-                  exit={{
-                    height: 0,
-                    opacity: 0,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                    ease: "easeOut",
-                  }}
-                  className="overflow-hidden"
-                >
-                  <div className="px-4 pb-4 text-sm leading-relaxed text-neutral-400">
-                    {item.content}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              id={`${accordionId}-content-${item.id}`}
+              initial={false}
+              animate={{
+                height: isOpen ? "auto" : 0,
+                opacity: isOpen ? 1 : 0,
+              }}
+              transition={{
+                duration: 0.2,
+                ease: "easeOut",
+              }}
+              aria-hidden={!isOpen}
+              inert={!isOpen}
+              className="overflow-hidden"
+            >
+              <div className="px-4 pb-4 text-sm leading-relaxed text-neutral-400">
+                {item.content}
+              </div>
+            </motion.div>atePresence>
           </div>
         );
       })}
