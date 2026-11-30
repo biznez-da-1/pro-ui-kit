@@ -24,11 +24,13 @@ export function FileUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [files, setFiles] = React.useState<File[]>([]);
   const [dragging, setDragging] = React.useState(false);
+  const [rejectedCount, setRejectedCount] = React.useState(0);
 
   const processFiles = (incoming: File[]) => {
     const filtered = maxSize
       ? incoming.filter((file) => file.size <= maxSize)
       : incoming;
+    setRejectedCount(incoming.length - filtered.length);
 
     const nextFiles = multiple
       ? [...files, ...filtered]
@@ -110,6 +112,13 @@ export function FileUpload({
             : "Select a file from your device"}
         </p>
       </label>
+
+      {rejectedCount > 0 && maxSize && (
+        <p className="mt-2 text-sm text-red-400" role="status" aria-live="polite">
+          {rejectedCount} file{rejectedCount === 1 ? "" : "s"} rejected. Maximum file size is {(maxSize / 1024 / 1024).toFixed(2)} MB.
+        </p>
+      )}
+
 
       {files.length > 0 && (
         <div className="mt-3 space-y-2">
