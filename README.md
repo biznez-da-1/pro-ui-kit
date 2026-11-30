@@ -100,4 +100,4 @@ No license file has been verified in this repository. Confirm licensing before r
 
 ## Paid-product release preparation
 
-Before enabling paid sales, complete the [Release Readiness Checklist](docs/RELEASE-READINESS.md). It covers the distributable package, license, checkout, secure delivery, and release QA.
+Before enabling paid sales, complete the [Release Readiness Checklist](docs/RELEASE-READINESS.md). The planned customer ZIP structure and clean-install acceptance test are documented in [Packaging Specification](docs/PACKAGING-SPEC.md).
