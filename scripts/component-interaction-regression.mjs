@@ -147,6 +147,15 @@ try {
   });
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
+  // Oversized files are rejected and the size limit is announced accessibly.
+  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+    name: "oversized.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  });
+  await page.getByText("1 file rejected. Maximum file size is 5.00 MB.").waitFor();
+  await page.getByText("1 file(s) selected: test.svg").waitFor();
+
   // Tabs switch the visible panel.
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
