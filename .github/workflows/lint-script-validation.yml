@@ -36,6 +36,14 @@ jobs:
         run: node --check scripts/build-product-package.mjs
       - name: Generate customer source package
         run: npm run product:package
+      - name: Verify generated package contents
+        run: |
+          component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
+          test "$component_count" -eq 41
+          if grep -R -n \'from "@/lib/cn"\' dist/pro-ui-kit-source/src/components/ui; then
+            echo "Unrewritten repository alias found in generated package"
+            exit 1
+          fi
       - name: Install and type-check generated package
         run: |
           cd dist/pro-ui-kit-source
