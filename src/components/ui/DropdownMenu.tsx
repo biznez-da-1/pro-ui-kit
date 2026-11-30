@@ -148,7 +148,17 @@ function MenuItem({
   const handleSelect = () => {
     if (item.disabled) return;
     if (hasSubmenu) {
-      setSubmenuOpen((value) => !value);
+      setSubmenuOpen((value) => {
+        const nextOpen = !value;
+        if (!value) {
+          requestAnimationFrame(() => {
+            submenuRef.current
+              ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+              ?.focus();
+          });
+        }
+        return nextOpen;
+      });
       return;
     }
     item.onSelect?.();
@@ -175,10 +185,6 @@ function MenuItem({
                 ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
                 ?.focus();
             });
-          } else if (event.key === "ArrowLeft" && itemRef.current?.closest('[role="menu"]')?.parentElement?.closest('[role="menu"]')) {
-            event.preventDefault();
-            setSubmenuOpen(false);
-            itemRef.current.focus();
           }
         }}
         className={cn(
@@ -201,6 +207,13 @@ function MenuItem({
         <div
           ref={submenuRef}
           role="menu"
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              setSubmenuOpen(false);
+              itemRef.current?.focus();
+            }
+          }}
           className="absolute left-full top-0 z-50 ml-1 min-w-48 rounded-xl border border-neutral-800 bg-neutral-950 p-1 shadow-2xl"
         >
           {item.submenu?.map((subitem) => (
