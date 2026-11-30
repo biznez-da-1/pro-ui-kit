@@ -17,7 +17,9 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Verify the package installs/builds in a clean consumer project.
 
 ## Licensing and legal
-- [ ] Decide and publish the commercial license terms for the $39 product. Do not use or imply a license until its terms are reviewed and approved.
+- [ ] Approve the commercial license decisions in `docs/COMMERCIAL-LICENSE-DRAFT.md`, obtain appropriate review, and publish the final terms for the $39 product. The current draft is not an approved license.
+- [ ] Complete exact-version license and transitive-dependency scan for the final archive; preliminary direct-dependency inventory is in `docs/THIRD-PARTY-REVIEW.md`.
+- [ ] Confirm original component source ownership/provenance and review any demo assets or copied snippets.
 - [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
 - [ ] Provide a clear license file and buyer-facing license summary.
 
