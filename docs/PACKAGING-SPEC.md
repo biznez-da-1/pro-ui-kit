@@ -37,13 +37,14 @@ pro-ui-kit-v1/
 - Never include payment code or customer records in the component ZIP.
 
 ## Fresh-project install acceptance test
-1. Create a clean supported Next.js + React + TypeScript project.
+1. Create a clean React 18 + TypeScript + Vite consumer project.
 2. Install only dependencies listed in the package instructions.
-3. Copy the package's `components` and `lib` folders.
-4. Add Tailwind configuration and content scanning instructions required for the source styles.
-5. Import and render one example for each component in the package.
-6. Run the consumer project's TypeScript check and production build.
+3. Copy the generated package's `src/components`, `src/lib`, and CSS entry file.
+4. Merge the Tailwind configuration and content scanning instructions into the consumer app.
+5. Import the complete component barrel and verify all 40 exports resolve.
+6. Run the generated package TypeScript check and the consumer app production build.
 7. Confirm no imports point back to the Pro UI Kit repository or showcase app.
+8. Before advertising Next.js-specific support, add and pass a separate clean Next.js App Router smoke test.
 
 ## Release identity
 - Product name: Pro UI Kit
