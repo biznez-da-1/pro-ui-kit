@@ -89,6 +89,7 @@ export function RadioGroup({
               aria-hidden="true"
               className={cn(
                 "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                "peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-neutral-950",
                 selectedValue === option.value
                   ? "border-white bg-white"
                   : "border-neutral-700 bg-neutral-950",
