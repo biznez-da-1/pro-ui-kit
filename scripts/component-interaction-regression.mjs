@@ -1,0 +1,209 @@
+import { chromium } from "playwright";
+
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1600 } });
+const runtimeErrors = [];
+
+page.on("console", (message) => {
+  if (message.type() === "error") runtimeErrors.push(message.text());
+});
+page.on("pageerror", (error) => runtimeErrors.push(error.message));
+
+try {
+  const response = await page.goto(baseURL, { waitUntil: "networkidle" });
+  if (!response?.ok()) throw new Error(`Homepage returned HTTP ${response?.status()}`);
+
+  await page.getByRole("heading", { name: /Build faster/i }).waitFor();
+
+  const nestedInteractive = await page.locator(
+    "button button, button a, a button, a a, button input, button select, button textarea, [role=button] button",
+  ).count();
+  if (nestedInteractive > 0) {
+    throw new Error(`Found ${nestedInteractive} nested interactive element(s)`);
+  }
+
+  // Dropdown trigger must be one real button, not a button inside another button.
+  const dropdownTrigger = page.getByRole("button", { name: /Actions/ });
+  await dropdownTrigger.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menu").waitFor();
+  if (await dropdownTrigger.getAttribute("aria-expanded") !== "true") {
+    throw new Error("Dropdown trigger did not expose its expanded state");
+  }
+  await page.keyboard.press("Escape");
+  await page.getByRole("menu").waitFor({ state: "detached" });
+  await dropdownTrigger.click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByText("Last action: Edit selected").waitFor();
+
+  // Popover supports keyboard activation and Escape dismissal.
+  const popoverTrigger = page.getByRole("button", { name: "Open Popover" });
+  await popoverTrigger.focus();
+  await page.keyboard.press("Space");
+  const keyboardPopover = page.getByRole("dialog").filter({ hasText: "Quick settings" });
+  await keyboardPopover.waitFor();
+  await page.keyboard.press("Escape");
+  await keyboardPopover.waitFor({ state: "detached" });
+
+  // Popover trigger and action.
+  await popoverTrigger.click();
+  const popover = page.getByRole("dialog").filter({ hasText: "Quick settings" });
+  await popover.waitFor();
+  await popover.getByRole("button", { name: "Done" }).click();
+  await popover.waitFor({ state: "detached" });
+
+  // Dialog opens and closes.
+  await page.getByRole("button", { name: "Open Dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Confirm purchase" });
+  await dialog.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Open Dialog" }).click();
+  await dialog.waitFor();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.waitFor({ state: "detached" });
+
+  // Command menu supports keyboard navigation and selection.
+  await page.getByRole("button", { name: /Open Command Menu/ }).click();
+  const commandMenu = page.getByRole("dialog", { name: "Command menu" });
+  await commandMenu.waitFor();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await commandMenu.waitFor({ state: "detached" });
+
+  // Core form controls update their controlled state.
+  const checkboxLabel = page.getByText("Enable notifications", { exact: true });
+  await checkboxLabel.click();
+  await page.getByText("State: unchecked").waitFor();
+  await checkboxLabel.click();
+  await page.getByText("State: checked").waitFor();
+
+  const switchLabel = page.getByText("Enable premium mode", { exact: true });
+  await switchLabel.click();
+  await page.getByText("Premium mode: OFF").waitFor();
+  await switchLabel.click();
+  await page.getByText("Premium mode: ON").waitFor();
+
+  await page.getByText("Team", { exact: true }).click();
+  await page.getByText("Selected: team").waitFor();
+
+  await page.locator("#component-select select").selectOption("next");
+  await page.getByText("Selected framework: next").waitFor();
+
+  const slider = page.getByRole("slider", { name: "Slider" });
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByText("Value: 66").waitFor();
+
+  await page.getByPlaceholder("Write a message...").fill("hello");
+  await page.getByText("Characters: 5").waitFor();
+
+  // Toast notification announces status and can be dismissed.
+  await page.locator("#component-toast").getByRole("button", { name: "Show Toast" }).click();
+  const toast = page.getByRole("status").filter({ hasText: "Your action was completed." });
+  await toast.waitFor();
+  await toast.getByRole("button", { name: "Close notification" }).click();
+  await toast.waitFor({ state: "detached" });
+
+  // Accordion expands and collapses its selected item.
+  const accordion = page.locator("#component-accordion");
+  await accordion.getByRole("button", { name: "Can I use it commercially?" }).click();
+  await accordion.getByText("The final product license will define commercial usage rights.").waitFor();
+
+  // Stepper advances and returns to the previous step.
+  const stepper = page.locator("#component-stepper");
+  await stepper.getByRole("button", { name: "Next" }).click();
+  await stepper.getByText("Step 3 of 4").waitFor();
+  await stepper.getByRole("button", { name: "Previous" }).click();
+  await stepper.getByText("Step 2 of 4").waitFor();
+
+  // Sheet opens and closes from its action.
+  const sheetSection = page.locator("#component-sheet");
+  await sheetSection.getByRole("button", { name: "Open Sheet" }).click();
+  const sheet = page.getByRole("dialog", { name: "Component settings" });
+  await sheet.waitFor();
+  await sheet.getByRole("button", { name: "Save changes" }).click();
+  await sheet.waitFor({ state: "detached" });
+
+  // Tooltip appears on pointer hover.
+  const tooltipTrigger = page.locator("#component-tooltip").getByRole("button", { name: "Hover me" });
+  await tooltipTrigger.hover();
+  await page.getByRole("tooltip").filter({ hasText: "This is a helpful tooltip." }).waitFor();
+
+  // FilterBar updates and clears its selected filter.
+  const filterBar = page.locator("#component-filterbar");
+  await filterBar.getByRole("combobox", { name: "Filter" }).selectOption("active");
+  await filterBar.getByText("Current filter: active").waitFor();
+  await filterBar.getByRole("button", { name: "Clear" }).click();
+  await filterBar.getByText("Current filter: all").waitFor();
+
+  // FileUpload accepts an allowed SVG and reports the selected file.
+  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+    name: "test.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'),
+  });
+  await page.getByText("1 file(s) selected: test.svg").waitFor();
+
+  // Tabs switch the visible panel.
+  await page.getByRole("tab", { name: "Activity" }).click();
+  await page.getByText("Activity content is active.").waitFor();
+
+  // Search filters the component list and can be cleared.
+  const filter = page.getByPlaceholder("Filter components...");
+  await filter.fill("Popover");
+  await page.getByText("Popover", { exact: true }).first().waitFor();
+  await filter.fill("");
+  await page.getByText("DropdownMenu", { exact: true }).first().waitFor();
+
+  // Mobile navigation remains usable and the page has no horizontal overflow.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: /Build faster/i }).waitFor();
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  if (hasHorizontalOverflow) {
+    throw new Error("Homepage has horizontal overflow at 390px viewport width");
+  }
+  const mobileNavbar = page.locator("#component-navbar");
+  await mobileNavbar.getByRole("button", { name: "Open navigation menu" }).click();
+  await mobileNavbar.getByText("Documentation", { exact: true }).waitFor();
+  await mobileNavbar.getByRole("button", { name: "Close navigation menu" }).click();
+
+  const hydrationErrors = runtimeErrors.filter((message) =>
+    /hydration|react error #418|error #418/i.test(message),
+  );
+  if (hydrationErrors.length) {
+    throw new Error(`Hydration/runtime mismatch detected:\\n${hydrationErrors.join("\\n")}`);
+  }
+
+  console.log(JSON.stringify({
+    result: "passed",
+    checks: [
+      "homepage rendered",
+      "no nested buttons",
+      "dropdown menu supports keyboard, Escape, and selection",
+      "popover supports keyboard, Escape, opens, and closes",
+      "dialog opens, Escape closes, and Cancel closes",
+      "command menu supports keyboard navigation and selection",
+      "checkbox, switch, radio, select, slider, and textarea update",
+      "toast announces and dismisses",
+      "accordion, stepper, sheet, and tooltip work",
+      "filter bar and file upload update",
+      "mobile navbar opens and closes without horizontal overflow",
+      "tabs switch",
+      "component search filters and clears",
+      "no React hydration error #418",
+    ],
+    consoleErrors: runtimeErrors,
+  }, null, 2));
+} catch (error) {
+  console.error(error);
+  console.error(JSON.stringify({ runtimeErrors }, null, 2));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}
