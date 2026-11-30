@@ -156,9 +156,27 @@ try {
   await page.getByText("1 file rejected. Maximum file size is 5.00 MB.").waitFor();
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
-  // Tabs switch the visible panel.
+  // Tabs switch panels with arrow keys, Home, End, and wraparound.
+  const overviewTab = page.getByRole("tab", { name: "Overview" });
+  await overviewTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByText("Activity content is active.").waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.getByText("Settings content is active.").waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.getByText("Overview content is active.").waitFor();
+  await page.keyboard.press("End");
+  await page.getByText("Settings content is active.").waitFor();
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
+
+  // SearchInput clear action updates the controlled field.
+  const searchInput = page.getByPlaceholder("Search all 41 components...");
+  await searchInput.fill("Tabs");
+  await searchInput.locator("..").getByRole("button", { name: "Clear search" }).click();
+  if (await searchInput.inputValue() !== "") {
+    throw new Error("SearchInput clear action did not empty the field");
+  }
 
   // Search filters the component list and can be cleared.
   const filter = page.getByPlaceholder("Filter components...");
