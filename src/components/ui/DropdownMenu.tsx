@@ -62,9 +62,12 @@ export function DropdownMenu({
   }, [open, closeMenu]);
 
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const activeMenu = (event.target as HTMLElement).closest<HTMLElement>(
+      '[role="menu"]',
+    );
     const menuItems = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>(
-        '[role="menuitem"]:not(:disabled)',
+      activeMenu?.querySelectorAll<HTMLButtonElement>(
+        ':scope > div > button[role="menuitem"]:not(:disabled)',
       ) ?? [],
     );
     const currentIndex = menuItems.indexOf(
@@ -138,6 +141,8 @@ function MenuItem({
   onClose: () => void;
 }) {
   const [submenuOpen, setSubmenuOpen] = React.useState(false);
+  const submenuRef = React.useRef<HTMLDivElement>(null);
+  const itemRef = React.useRef<HTMLButtonElement>(null);
   const hasSubmenu = Boolean(item.submenu?.length);
 
   const handleSelect = () => {
@@ -153,6 +158,7 @@ function MenuItem({
   return (
     <div className="relative">
       <button
+        ref={itemRef}
         type="button"
         role="menuitem"
         disabled={item.disabled}
@@ -160,6 +166,21 @@ function MenuItem({
         aria-expanded={hasSubmenu ? submenuOpen : undefined}
         onClick={handleSelect}
         onMouseEnter={() => hasSubmenu && setSubmenuOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight" && hasSubmenu) {
+            event.preventDefault();
+            setSubmenuOpen(true);
+            requestAnimationFrame(() => {
+              submenuRef.current
+                ?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+                ?.focus();
+            });
+          } else if (event.key === "ArrowLeft" && itemRef.current?.closest('[role="menu"]')?.parentElement?.closest('[role="menu"]')) {
+            event.preventDefault();
+            setSubmenuOpen(false);
+            itemRef.current.focus();
+          }
+        }}
         className={cn(
           "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
           "focus:outline-none focus:ring-2 focus:ring-indigo-500",
@@ -178,6 +199,7 @@ function MenuItem({
 
       {hasSubmenu && submenuOpen && (
         <div
+          ref={submenuRef}
           role="menu"
           className="absolute left-full top-0 z-50 ml-1 min-w-48 rounded-xl border border-neutral-800 bg-neutral-950 p-1 shadow-2xl"
         >
