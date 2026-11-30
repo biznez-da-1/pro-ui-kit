@@ -41,13 +41,13 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Send buyer receipt and download instructions.
 
 ## Quality gates
-Verified on PR head `4def7199b6fc0c27322b858c2023e7da6a8d617e` by GitHub Actions on 2026-11-30:
+Verified on PR head `3dca7bab23c58fef0a852fc3166db196c5124e55` by GitHub Actions on 2026-11-30:
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
 - [x] Component interaction regression suite passes.
 - [x] Automated homepage axe scan completes and accessibility report is uploaded; manual review and any incomplete checks remain outstanding.
-- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass.
+- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI also verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
 - [ ] Checkout test and secure post-payment delivery test pass; payment and delivery are not implemented or verified.
 - [ ] Release version, changelog, and support contact are included.
 
