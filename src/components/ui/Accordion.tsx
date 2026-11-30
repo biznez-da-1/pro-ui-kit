@@ -119,7 +119,7 @@ export function Accordion({
               <div className="px-4 pb-4 text-sm leading-relaxed text-neutral-400">
                 {item.content}
               </div>
-            </motion.div>atePresence>
+            </motion.div>
           </div>
         );
       })}
