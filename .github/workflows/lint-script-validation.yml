@@ -41,7 +41,7 @@ jobs:
           component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
           test "$component_count" -eq 40
           test -f dist/pro-ui-kit-source/src/components/ui/index.ts
-          export_count=$(grep -c '^export \\* from "\\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
+          export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
           test "$export_count" -eq 40
           if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
             echo "Unrewritten repository alias found in generated package"
