@@ -137,6 +137,7 @@ export function CommandMenu({
           <input
             ref={inputRef}
             role="combobox"
+            aria-label={placeholder}
             aria-autocomplete="list"
             aria-expanded="true"
             aria-controls={resultsId}
