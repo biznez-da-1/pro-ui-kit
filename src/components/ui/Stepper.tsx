@@ -20,11 +20,9 @@ export function Stepper({
   className,
 }: StepperProps) {
   return (
-    <div
-      className={cn(
-        "flex w-full items-start",
-        className,
-      )}
+    <ol
+      aria-label="Progress"
+      className={cn("flex w-full items-start", className)}
     >
       {steps.map((step, index) => {
         const stepNumber = index + 1;
@@ -32,26 +30,25 @@ export function Stepper({
         const active = stepNumber === currentStep;
 
         return (
-          <React.Fragment key={step.id}>
+          <li
+            key={step.id}
+            aria-current={active ? "step" : undefined}
+            className="flex min-w-0 flex-1 items-start text-center"
+          >
             <div className="flex min-w-0 flex-1 flex-col items-center text-center">
               <div
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold transition-colors",
-                  completed &&
-                    "border-emerald-500 bg-emerald-500 text-white",
-                  active &&
-                    "border-indigo-500 bg-indigo-600 text-white",
+                  completed && "border-emerald-500 bg-emerald-500 text-white",
+                  active && "border-indigo-500 bg-indigo-600 text-white",
                   !completed &&
                     !active &&
                     "border-neutral-700 bg-neutral-950 text-neutral-500",
                 )}
-                aria-current={active ? "step" : undefined}
+                aria-hidden="true"
               >
                 {completed ? (
-                  <Check
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  />
+                  <Check className="h-4 w-4" aria-hidden="true" />
                 ) : (
                   stepNumber
                 )}
@@ -81,16 +78,14 @@ export function Stepper({
               <div
                 className={cn(
                   "mt-[18px] h-px flex-1",
-                  completed
-                    ? "bg-emerald-500"
-                    : "bg-neutral-800",
+                  completed ? "bg-emerald-500" : "bg-neutral-800",
                 )}
                 aria-hidden="true"
               />
             )}
-          </React.Fragment>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
