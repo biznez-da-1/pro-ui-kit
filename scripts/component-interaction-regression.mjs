@@ -140,7 +140,7 @@ try {
   await filterBar.getByText("Current filter: all").waitFor();
 
   // FileUpload accepts an allowed SVG and reports the selected file.
-  await page.locator("#component-fileupload input[type="file"]").setInputFiles({
+  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
     name: "test.svg",
     mimeType: "image/svg+xml",
     buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'),
