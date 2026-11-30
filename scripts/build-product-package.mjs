@@ -106,6 +106,8 @@ fs.writeFileSync(path.join(output, "docs", "INSTALLATION.md"), `# Installation G
 fs.writeFileSync(path.join(output, "RELEASE-BLOCKER.txt"), `PRE-RELEASE PACKAGE — NOT AUTHORIZED FOR SALE OR DISTRIBUTION\n\nThe individual-developer license business model has been approved, but final customer-facing legal terms have not been reviewed or included. Third-party license compatibility and required notices remain to be verified. Do not sell, publish, or distribute this archive until final legal terms are approved and all release checklist items pass.\n`);
 
 fs.copyFileSync(path.join(root, "docs", "COMPONENTS.md"), path.join(output, "docs", "COMPONENTS.md"));
+fs.copyFileSync(path.join(root, "docs", "THIRD-PARTY-NOTICES.md"), path.join(output, "THIRD-PARTY-NOTICES.md"));
+
 
 fs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
 
