@@ -27,12 +27,15 @@ export function Timeline({
   className,
 }: TimelineProps) {
   return (
-    <div className={cn("relative", className)}>
+    <ol
+      aria-label="Timeline"
+      className={cn("relative", className)}
+    >
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
 
         return (
-          <div
+          <li
             key={item.id}
             className="relative flex gap-4"
           >
@@ -81,9 +84,9 @@ export function Timeline({
                 </p>
               )}
             </div>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
