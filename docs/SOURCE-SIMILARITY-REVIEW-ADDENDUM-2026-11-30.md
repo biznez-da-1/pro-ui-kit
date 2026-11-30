@@ -55,6 +55,10 @@ The broader public-code searches also surfaced similar generic patterns in comma
 
 The review inventoried all 40 original component files and inspected representative source implementations, but this was not a full-file clone-detection scan against every public or private repository. GitHub code search does not cover all code repositories or historical content. A dedicated similarity scanner and human review remain appropriate.
 
+## Conservative packaging decision
+
+Until provenance can be established from contemporaneous drafting/source records, treat the FileUpload implementation as potentially adapted from the identified upstream MIT component for distribution purposes. The generated customer package therefore carries the upstream copyright and full MIT permission notice, and the commercial-license draft now includes a third-party carve-out. This is a risk-reduction measure, not a finding of proven copying or a legal conclusion. Human review must confirm the notice placement, scope of the MIT grant, and customer-license wording before sale.
+
 ## Required next action
 
 Keep the source-provenance, third-party-code, customer-notice, and commercial-license release gates open. Resolve the FileUpload source history before building a sale-ready archive. Do not merge, publish, enable checkout, or distribute a customer ZIP as a result of this review.
