@@ -1,0 +1,57 @@
+name: Form and feedback component checks
+
+on:
+  pull_request:
+    paths:
+      - "src/components/ui/CopyButton.tsx"
+      - "src/components/ui/Progress.tsx"
+      - "src/components/ui/Alert.tsx"
+      - "src/components/ui/Slider.tsx"
+      - "src/components/ui/Input.tsx"
+      - "src/components/ui/Textarea.tsx"
+      - "src/components/ui/Select.tsx"
+      - ".github/workflows/forms-feedback-checks.yml"
+  push:
+    branches:
+      - "audit/forms-feedback-batch-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forms-feedback-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate form and feedback components
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: ESLint changed components
+        run: >-
+          npx eslint
+          src/components/ui/CopyButton.tsx
+          src/components/ui/Progress.tsx
+          src/components/ui/Alert.tsx
+          src/components/ui/Slider.tsx
+          src/components/ui/Input.tsx
+          src/components/ui/Textarea.tsx
+          src/components/ui/Select.tsx
+
+      - name: Production build
+        run: npm run build
