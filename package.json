@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "product:package": "node scripts/build-product-package.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
