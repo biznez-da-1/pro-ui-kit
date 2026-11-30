@@ -205,7 +205,8 @@ function MenuItem({
           ref={submenuRef}
           role="menu"
           onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") {
+            const activeMenu = (event.target as HTMLElement).closest('[role="menu"]');
+            if (event.key === "ArrowLeft" && activeMenu === event.currentTarget) {
               event.preventDefault();
               setSubmenuOpen(false);
               itemRef.current?.focus();
