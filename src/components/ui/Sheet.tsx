@@ -30,23 +30,57 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (!open) return;
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
+    const focusableSelector =
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+    document.body.style.overflow = "hidden";
+    const firstFocusable = sheetRef.current?.querySelector<HTMLElement>(focusableSelector);
+    (firstFocusable ?? sheetRef.current)?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !sheetRef.current) return;
+
+      const focusable = Array.from(
+        sheetRef.current.querySelectorAll<HTMLElement>(focusableSelector),
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        sheetRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && (document.activeElement === first || !sheetRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sheetRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
     };
   }, [open, onClose]);
 
@@ -57,8 +91,9 @@ export function Sheet({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "sheet-title" : undefined}
-      aria-describedby={description ? "sheet-description" : undefined}
+      aria-label={title ? undefined : "Sheet"}
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
     >
       <button
         type="button"
@@ -68,6 +103,8 @@ export function Sheet({
       />
 
       <div
+        ref={sheetRef}
+        tabIndex={-1}
         className={cn(
           "fixed z-10 overflow-y-auto bg-neutral-950 p-6 shadow-2xl",
           "border-neutral-800",
@@ -86,23 +123,8 @@ export function Sheet({
 
         {(title || description) && (
           <div className="mb-6 pr-10">
-            {title && (
-              <h2
-                id="sheet-title"
-                className="text-xl font-semibold text-white"
-              >
-                {title}
-              </h2>
-            )}
-
-            {description && (
-              <p
-                id="sheet-description"
-                className="mt-2 text-sm leading-6 text-neutral-400"
-              >
-                {description}
-              </p>
-            )}
+            {title && <h2 id={titleId} className="text-xl font-semibold text-white">{title}</h2>}
+            {description && <p id={descriptionId} className="mt-2 text-sm leading-6 text-neutral-400">{description}</p>}
           </div>
         )}
 
