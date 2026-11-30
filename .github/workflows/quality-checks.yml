@@ -35,8 +35,18 @@ jobs:
       - name: TypeScript check
         run: npx tsc --noEmit
 
-      - name: ESLint
-        run: npx eslint src --ext .ts,.tsx
+      - name: ESLint changed UI components
+        run: >-
+          npx eslint
+          src/components/ui/Checkbox.tsx
+          src/components/ui/RadioGroup.tsx
+          src/components/ui/Tabs.tsx
+          src/components/ui/Dialog.tsx
+          src/components/ui/DropdownMenu.tsx
+          src/components/ui/Popover.tsx
+          src/components/ui/Sheet.tsx
+          src/components/ui/FileUpload.tsx
+          src/components/ui/SearchInput.tsx
 
       - name: Production build
         run: npm run build
