@@ -1,0 +1,33 @@
+# Deployment Readiness — Vercel
+
+**Status: not connected to the currently authenticated Vercel team; no deployment was created by this review.**
+
+## Application build profile
+
+- Framework: Next.js App Router.
+- Repository package manager evidence: npm lockfile is present.
+- Build script: `npm run build`.
+- Repository root: project root (no monorepo root directory is configured in the repository).
+- No custom `vercel.json` was found in the current branch; the project should use Vercel's standard Next.js framework detection unless the owner chooses different settings.
+- The CI pipeline has successfully run the production Next.js build and component interaction browser regression on commit `40e7711f9c876676dbaf3ab1e046d6a06396b954`.
+
+## Account and project connection check — 2026-11-30
+
+The authenticated Vercel account/team context currently exposes one Git-linked project: `biznez-d-1`, connected to repository `biznez-da-1/biznez-da-1-app`. A project search for `pro-ui-kit` returned no project, and deployment history for that app name returned no deployments in the selected team.
+
+The previously shared preview hostname `pro-ui-kit-kappa.vercel.app` may belong to another Vercel team/account or an older project that is not accessible through the current connection. Its existence alone does not prove the present Git branch is connected or deployable from the current account.
+
+A previous preview attempt was reported to have hit the Hobby plan's daily deployment rate limit. That limit may reset, but it should not be assumed cleared without checking the account.
+
+## Required before a preview deployment
+
+1. Confirm the intended Vercel team/account owns or can access the Pro UI Kit project.
+2. Connect the GitHub repository `biznez-da-1/pro-ui-kit` to that Vercel project, or explicitly choose the correct existing project if it is under another team.
+3. Confirm the project root is the repository root and framework detection is Next.js.
+4. Confirm the build command is `npm run build` and the install command matches the committed npm lockfile.
+5. Review required environment variables in Vercel without copying secret values into chat or repository files.
+6. Deploy the PR branch as a Preview only after the owner authorizes that deployment, then verify the preview URL and core interactions.
+
+## Production release boundary
+
+The PR is still open and draft. Do not merge it or deploy to Production as part of preparation. Production requires a separate explicit approval after code review, legal/source-provenance gates, and the preview smoke test are complete.
