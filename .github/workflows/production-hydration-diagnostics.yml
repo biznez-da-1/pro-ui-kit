@@ -1,0 +1,93 @@
+name: Production Hydration Diagnostics
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright runner
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build production app
+        run: npm run build
+      - name: Start production server
+        run: |
+          npm run start > /tmp/prod-server.log 2>&1 &
+          echo $! > /tmp/prod-server.pid
+      - name: Wait for production server
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/prod-server.log
+          exit 1
+      - name: Capture production runtime diagnostics
+        run: |
+          mkdir -p diagnostics
+          node --input-type=module <<'EOF'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext();
+          const page = await context.newPage();
+          const errors = [];
+          page.on('console', msg => {
+            if (msg.type() === 'error' || msg.type() === 'warning') {
+              errors.push({ type: 'console-' + msg.type(), text: msg.text(), location: msg.location() });
+            }
+          });
+          page.on('pageerror', err => errors.push({ type: 'pageerror', text: err.message, stack: err.stack }));
+          const response = await page.goto('http://127.0.0.1:3000/', { waitUntil: 'networkidle' });
+          await page.waitForTimeout(1500);
+          const report = {
+            url: page.url(),
+            status: response?.status(),
+            title: await page.title(),
+            errors,
+            bodyPreview: (await page.locator('body').innerText()).slice(0, 1500)
+          };
+          fs.writeFileSync('diagnostics/production-browser.json', JSON.stringify(report, null, 2));
+          await page.screenshot({ path: 'diagnostics/homepage.png', fullPage: true });
+          const summary = [
+            '# Production browser diagnostics',
+            '',
+            `- HTTP status: ${report.status}`,
+            `- Title: ${report.title}`,
+            `- Console warnings/errors + page errors: ${errors.length}`,
+            '',
+            'See artifacts for JSON details and screenshot.'
+          ].join('\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log(JSON.stringify(report, null, 2));
+          await browser.close();
+          EOF
+      - name: Upload production diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-hydration-diagnostics
+          path: diagnostics/
+          retention-days: 14
+      - name: Upload production server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-server-log
+          path: /tmp/prod-server.log
+          retention-days: 7
