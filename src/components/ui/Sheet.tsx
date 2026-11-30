@@ -40,11 +40,12 @@ export function Sheet({
 
     const previousFocus = document.activeElement as HTMLElement | null;
     const container = sheetRef.current;
-    const getFocusable = () => Array.from(
-      container?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ) ?? [],
-    );
+    const getFocusable = () =>
+      Array.from(
+        container?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
 
     getFocusable()[0]?.focus();
 
