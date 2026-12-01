@@ -19,6 +19,39 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Capture npm audit details
+        run: |
+          mkdir -p npm-audit
+          npm audit --json > npm-audit/full.json || true
+          npm audit --omit=dev --json > npm-audit/production.json || true
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          const readAudit = (path) => {
+            try { return JSON.parse(fs.readFileSync(path, 'utf8')); }
+            catch { return {}; }
+          };
+          const full = readAudit('npm-audit/full.json');
+          const production = readAudit('npm-audit/production.json');
+          const counts = (report) => report.metadata?.vulnerabilities ?? {};
+          const lines = [
+            '# npm dependency audit',
+            '',
+            `- Full dependency tree: ${JSON.stringify(counts(full))}`,
+            `- Production dependencies only: ${JSON.stringify(counts(production))}`,
+            '',
+            '## Findings in full dependency tree',
+          ];
+          for (const [name, item] of Object.entries(full.vulnerabilities ?? {})) {
+            lines.push(`- **${name}** — ${item.severity}; range: ${item.range}; direct: ${item.isDirect}; fix: ${JSON.stringify(item.fixAvailable)}`);
+            for (const advisory of item.via ?? []) {
+              if (typeof advisory === 'object') {
+                lines.push(`  - ${advisory.title ?? 'Advisory'}: ${advisory.url ?? 'URL unavailable'}`);
+              }
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          console.log(lines.join('\n'));
+          EOF
       - name: Install axe and browser runner
         run: npm install --no-save @playwright/test @axe-core/playwright
       - name: Install Chromium
@@ -83,6 +116,13 @@ jobs:
             process.exitCode = 1;
           }
           EOF
+      - name: Upload npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit/
+          retention-days: 14
       - name: Upload accessibility report
         if: always()
         uses: actions/upload-artifact@v4
