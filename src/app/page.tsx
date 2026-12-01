@@ -197,6 +197,7 @@ export default function Home() {
   const [step, setStep] = React.useState(1);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [uploadedFiles, setUploadedFiles] = React.useState<File[]>([]);
+  const [unlimitedFiles, setUnlimitedFiles] = React.useState<File[]>([]);
   const [selectedAction, setSelectedAction] = React.useState("None selected");
 
   const filteredComponents = React.useMemo(() => {
@@ -1014,6 +1015,22 @@ export function Example() {
                 : `${uploadedFiles.length} file(s) selected: ${uploadedFiles
                     .map((file) => file.name)
                     .join(", ")}`}
+            </div>
+            <div data-testid="fileupload-unlimited" className="space-y-3 rounded-xl border border-white/10 p-4">
+              <p className="text-sm font-medium text-zinc-200">Unlimited size example (maxSize=0)</p>
+              <FileUpload
+                accept=".png,.jpg,.jpeg,.svg"
+                multiple
+                maxSize={0}
+                onFilesChange={setUnlimitedFiles}
+              />
+              <p className="text-sm text-zinc-400">
+                {unlimitedFiles.length === 0
+                  ? "No unlimited-size files selected."
+                  : `${unlimitedFiles.length} unlimited-size file(s) selected: ${unlimitedFiles
+                      .map((file) => file.name)
+                      .join(", ")}`}
+              </p>
             </div>
           </div>
         );
