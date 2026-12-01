@@ -51,6 +51,12 @@ jobs:
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
           console.log(lines.join('\n'));
+          const fullCounts = counts(full);
+          const productionCounts = counts(production);
+          if (fullCounts.critical > 0 || fullCounts.high > 0 || productionCounts.total > 0) {
+            console.error('Dependency security gate failed: critical/high findings in the full tree or any production dependency finding.');
+            process.exitCode = 1;
+          }
           EOF
       - name: Install axe and browser runner
         run: npm install --no-save @playwright/test @axe-core/playwright
