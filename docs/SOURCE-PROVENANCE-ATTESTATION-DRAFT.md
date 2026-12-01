@@ -36,3 +36,13 @@ ________________________________________________________
 ## Important limitation
 
 This record is an internal release checklist, not legal advice, an independent code-similarity audit, or proof of copyright ownership. If any answer above is uncertain, leave the item unchecked and obtain appropriate legal or provenance review before sale.
+
+
+## Owner response recorded — 2026-12-01
+
+The owner was asked specifically about the original `FileUpload` component's provenance and responded that they are **uncertain**. This response is recorded as an unresolved fact, not as an ownership attestation.
+
+- Do not check any of the ownership/source-origin boxes above on the strength of this response.
+- The rewritten `FileUpload` implementation does not establish the provenance of the original implementation.
+- Keep the conservative Better Design MIT notice and commercial-license carve-out in place pending review.
+- Before sale, resolve the original source history through any available drafts, backups, source notes, or other contemporaneous materials; otherwise obtain legal advice on whether to exclude the component from the customer archive or distribute it under terms that preserve any applicable third-party rights.
