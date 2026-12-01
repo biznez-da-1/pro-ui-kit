@@ -239,9 +239,30 @@ try {
     mimeType: "image/png",
     buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
   };
-  await uploadInput.setInputFiles([jpgFile, pngFile]);
+  const dispatchFileSelection = async (files) => {
+    const payload = files.map((file) => ({
+      name: file.name,
+      mimeType: file.mimeType,
+      lastModified: file.lastModified,
+      bytes: [...file.buffer],
+    }));
+    await uploadInput.evaluate((input, selectedFiles) => {
+      const transfer = new DataTransfer();
+      for (const file of selectedFiles) {
+        transfer.items.add(
+          new File([new Uint8Array(file.bytes)], file.name, {
+            type: file.mimeType,
+            lastModified: file.lastModified,
+          }),
+        );
+      }
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }, payload);
+  };
+  await dispatchFileSelection([jpgFile, pngFile]);
   await expectSelectedFiles(3, ["test.svg", "photo.jpg", "photo.png"]);
-  await uploadInput.setInputFiles(jpgFile);
+  await dispatchFileSelection([jpgFile]);
   await expectSelectedFiles(3, ["test.svg", "photo.jpg", "photo.png"]);
 
   // Removing a selected file updates both the list and the consumer callback.
