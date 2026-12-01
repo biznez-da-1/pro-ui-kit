@@ -6,15 +6,15 @@
 
 ### Build better interfaces. Move faster.
 
-A collection of 40 reusable React UI components designed to help developers ship polished interfaces without rebuilding common interaction patterns from scratch.
+A collection of **39 approved React UI component source files for the planned customer package** designed to help developers ship polished interfaces without rebuilding common interaction patterns from scratch. The internal showcase currently demonstrates 40 components; FileUpload remains excluded from the planned customer package pending source-provenance review.
 
 **Editable source. Developer-friendly. Built for real projects.**
 
 [Planned CTA: Get Pro UI Kit — currently inactive]
 
-## What's included
+## What's included (planned customer package)
 
-- 40 React component source files
+- 39 approved React component source files (FileUpload excluded pending provenance review)
 - TypeScript-ready component APIs
 - Tailwind CSS v3 styling setup
 - Shared class-name utility
@@ -24,12 +24,12 @@ A collection of 40 reusable React UI components designed to help developers ship
 
 ## Built to fit your workflow
 
-Use the source in your own projects, customize the components, and adapt the styling to your design. The planned individual developer license permits modification and use in personal, client, and commercial end-product projects. It does not permit sharing or redistribution of the UI kit source itself. Final license terms are pending legal review and may change.
+Use the source in your own projects, customize the components, and adapt the styling to your design. The planned individual-developer license permits modification and use in personal, client, and commercial end-product projects. It does not permit sharing or redistribution of the UI kit source itself. Final license terms are pending legal review and may change.
 
 ## Planned pricing
 
-- Introductory: **$39 USD one-time** for the first 100 customers
-- Standard: **$79 USD one-time** after the introductory allocation
+- Introductory: **USD $39 one-time** for the first 100 customers
+- Standard: **USD $79 one-time** after the introductory allocation
 - No subscription planned
 
 Prices are not active. No checkout is available.
@@ -64,4 +64,3 @@ No. Licensing/provenance review, final packaging, payment, and secure delivery m
 - [ ] Preview deployment and visual smoke test
 - [ ] Support contact and release changelog prepared
 - [ ] Explicit launch approval
-
