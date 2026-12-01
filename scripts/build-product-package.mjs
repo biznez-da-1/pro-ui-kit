@@ -97,7 +97,7 @@ Run \`npx tsc --noEmit\` and your application production build.
 `);
 fs.writeFileSync(path.join(output, "RELEASE-BLOCKER.txt"), `PRE-RELEASE PACKAGE — NOT AUTHORIZED FOR SALE OR DISTRIBUTION
 
-The individual-developer license business model has been approved, but final customer-facing legal terms have not been reviewed or included. Third-party license compatibility and required notices remain to be verified. Do not sell, publish, or distribute this archive until final legal terms are approved and all release checklist items pass.
+An individual-developer license model is proposed, but it has not been approved as a final customer-facing offer. Final legal terms have not been reviewed or included. Third-party license compatibility and required notices remain to be verified. Do not sell, publish, or distribute this archive until final legal terms are approved and all release checklist items pass.
 `);
 const customerCatalog = fs.readFileSync(path.join(root, "docs", "COMPONENTS.md"), "utf8")
   .replace("40 editable React components", "39 editable React components (FileUpload is excluded pending provenance review)")
