@@ -1,0 +1,26 @@
+name: Cloudflare vinext compatibility check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Cloudflare setup branch
+        uses: actions/checkout@v4
+        with:
+          ref: cloudflare-setup
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install existing dependencies
+        run: npm ci
+      - name: Scan Next.js compatibility with vinext
+        run: npx --yes vinext check
