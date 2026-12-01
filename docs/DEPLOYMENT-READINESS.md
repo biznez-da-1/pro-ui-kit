@@ -9,7 +9,7 @@
 - Build script: `npm run build`.
 - Repository root: project root (no monorepo root directory is configured in the repository).
 - No custom `vercel.json` was found in the current branch; the project should use Vercel's standard Next.js framework detection unless the owner chooses different settings.
-- The latest validated code head is `83716c9c3aedde0847825ee7503ef44180aac653` (2026-12-01). Lint/package validation, accessibility validation, and component interaction regression all passed on that commit. The package validation included fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
+- The latest validated code head is `0f900d1e4404268c6b19a302a559203c5f3e87f7` (2026-12-01). Lint/package validation, accessibility validation, and component interaction regression all passed on that commit. The package validation included fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
 
 ## Account and project connection check — 2026-12-01
 
