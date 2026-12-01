@@ -199,6 +199,55 @@ try {
   await page.getByText("Maximum size: 5.00 MB.").waitFor();
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
+  // Unsupported extensions are rejected without changing the existing selection.
+  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not an image"),
+  });
+  await page.getByText("These files were not added because their type is not accepted:").waitFor();
+  await page.getByText("notes.txt", { exact: true }).waitFor();
+  await page.getByText("1 file(s) selected: test.svg").waitFor();
+
+  // Multiple valid files append, and selecting the same file twice does not duplicate it.
+  const uploadInput = page.locator('#component-fileupload input[type="file"]');
+  const jpgFile = {
+    name: "photo.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  };
+  const pngFile = {
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+  };
+  await uploadInput.setInputFiles([jpgFile, pngFile]);
+  await page.getByText("3 file(s) selected: test.svg, photo.jpg, photo.png").waitFor();
+  await uploadInput.setInputFiles(jpgFile);
+  await page.getByText("3 file(s) selected: test.svg, photo.jpg, photo.png").waitFor();
+
+  // Removing a selected file updates both the list and the consumer callback.
+  await page.getByRole("button", { name: "Remove photo.jpg" }).click();
+  await page.getByText("2 file(s) selected: test.svg, photo.png").waitFor();
+  if (await page.getByRole("button", { name: "Remove photo.jpg" }).count() !== 0) {
+    throw new Error("Removed file remained in the selected file list");
+  }
+
+  // Drag-and-drop adds accepted files through the same validation path.
+  const dropFile = {
+    name: "dropped.jpeg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  };
+  await page.locator("#component-fileupload button").dispatchEvent("drop", {
+    dataTransfer: await page.evaluateHandle((file) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([new Uint8Array(file.bytes)], file.name, { type: file.mimeType }));
+      return transfer;
+    }, { name: dropFile.name, mimeType: dropFile.mimeType, bytes: [...dropFile.buffer] }),
+  });
+  await page.getByText("3 file(s) selected: test.svg, photo.png, dropped.jpeg").waitFor();
+
   // Tabs switch panels with arrow keys, Home, End, and wraparound.
   const overviewTab = page.getByRole("tab", { name: "Overview" });
   await overviewTab.focus();
