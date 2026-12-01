@@ -1,7 +1,9 @@
 name: Cloudflare vinext compatibility check
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-setup
 
 permissions:
   contents: read
