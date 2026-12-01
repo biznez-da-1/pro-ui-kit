@@ -118,3 +118,25 @@ The latest inventory was generated at `2026-11-30T18:20:39Z`. Nine installed pac
 The missing installed license files do not by themselves prove a licensing defect, but the exact upstream license text and notice obligations must be verified for each pinned version. The inventory also identifies `caniuse-lite@1.0.30001829` as CC-BY-4.0 with a `LICENSE` file; its attribution requirements need specific review. The other non-MIT packages include `lucide-react@1.84.0` (ISC), `source-map-js@1.3.0` (BSD-3-Clause), and `tslib@2.9.1` (0BSD), each with a detected license file. Confirm whether any attribution is required in the customer-facing notices for dependencies installed as development/build dependencies. The inventory is generated from the clean-install dependency tree and does not include vendored `node_modules` in the customer ZIP.
 
 The JSON artifact is a screening report, not a complete notice bundle. Human review of actual license texts, attribution requirements, package inclusion/usage, and the final release archive remains a blocking release gate.
+
+
+## Follow-up: upstream license-file spot check — 2026-12-01
+
+A preliminary manual spot check was performed for the nine installed packages listed above. The upstream repository's current default-branch license file was retrieved and read for eight packages:
+
+| Package | CI-installed version | Upstream license file inspected | Observed notice holder |
+| --- | --- | --- | --- |
+| `@alloc/quick-lru` | `5.3.0` | [license](https://github.com/aleclarson/quick-lru/blob/main/license) | Sindre Sorhus |
+| `binary-extensions` | `2.3.0` | [license](https://github.com/sindresorhus/binary-extensions/blob/main/license) | Sindre Sorhus; Paul Miller |
+| `camelcase-css` | `2.0.1` | [license](https://github.com/stevenvachon/camelcase-css/blob/master/license) | Steven Vachon |
+| `clsx` | `2.1.1` | [license](https://github.com/lukeed/clsx/blob/master/license) | Luke Edwards |
+| `escalade` | `3.2.0` | [license](https://github.com/lukeed/escalade/blob/main/license) | Luke Edwards |
+| `is-binary-path` | `2.1.0` | [license](https://github.com/sindresorhus/is-binary-path/blob/main/license) | Sindre Sorhus; Paul Miller |
+| `object-assign` | `4.1.1` | [license](https://github.com/sindresorhus/object-assign/blob/main/license) | Sindre Sorhus |
+| `postcss-selector-parser` | `6.1.6` | [LICENSE-MIT](https://github.com/postcss/postcss-selector-parser/blob/main/LICENSE-MIT) | Ben Briggs |
+
+All eight retrieved files contain MIT grant and notice language. The upstream `developit/dlv` repository has no root license file in the inspected listing; its current `package.json` declares `"license": "MIT"` and version `1.1.3`, matching the CI inventory's installed version. That metadata is useful evidence but is not a substitute for obtaining and reviewing the exact published package's license/notice contents.
+
+**Scope limitation:** these were current upstream default-branch files, not source files fetched from immutable tags/commits corresponding to each exact installed package version. This check therefore narrows the review but does not close it. Before sale, verify the exact npm tarballs or immutable upstream release commits for the pinned versions, confirm the full notice text and copyright holders, and determine whether any of these packages are redistributed or merely installed by the buyer. The customer ZIP currently excludes `node_modules`; the nine packages are in the CI-installed dependency tree, not nine vendored libraries in the ZIP.
+
+No dependency license was changed or reclassified by this spot check. The nine-package review remains open pending exact-version verification and legal review.
