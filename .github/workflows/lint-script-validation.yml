@@ -85,7 +85,7 @@ jobs:
           cd "$consumer_dir"
           npm init -y
           npm install --no-audit --no-fund react@^18 react-dom@^18 clsx tailwind-merge framer-motion lucide-react
-          npm install --no-audit --no-fund --save-dev vite@^6 @vitejs/plugin-react@^4 typescript@^5 @types/react@^18 @types/react-dom@^18 tailwindcss@^3 postcss autoprefixer
+          npm install --no-audit --no-fund --save-dev vite@^6 @vitejs/plugin-react@^4 rollup@4.69.1 typescript@^5 @types/react@^18 @types/react-dom@^18 tailwindcss@^3 postcss autoprefixer
           cat > index.html <<'EOF'
           <!doctype html>
           <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Consumer smoke test</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
