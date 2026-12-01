@@ -216,6 +216,17 @@ try {
   await page.getByText("Maximum size: 5.00 MB.").waitFor();
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
+  // maxSize=0 preserves the previous unlimited-size behavior.
+  await page.locator('[data-testid="fileupload-unlimited"] input[type="file"]').setInputFiles({
+    name: "large-unlimited.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  });
+  await page.getByText("1 unlimited-size file(s) selected: large-unlimited.png").waitFor();
+  if (await page.locator('[data-testid="fileupload-unlimited"]').getByText(/Maximum size per file/).count()) {
+    throw new Error("FileUpload displayed a size limit when maxSize was zero");
+  }
+
   // Unsupported extensions are rejected without changing the existing selection.
   await page.locator('#component-fileupload input[type="file"]').setInputFiles({
     name: "notes.txt",
