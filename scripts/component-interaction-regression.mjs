@@ -151,6 +151,11 @@ try {
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
 
+  // PricingCard demo action gives visible, accessible feedback.
+  const pricingDemo = page.locator("#component-pricingcard");
+  await pricingDemo.getByRole("button", { name: "Choose plan" }).click();
+  await pricingDemo.getByText("Last action: PricingCard demo clicked").waitFor();
+
   // Search filters the component list and can be cleared.
   const filter = page.getByPlaceholder("Filter components...");
   await filter.fill("Popover");
