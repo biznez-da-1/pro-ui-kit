@@ -120,6 +120,12 @@ The missing installed license files do not by themselves prove a licensing defec
 The JSON artifact is a screening report, not a complete notice bundle. Human review of actual license texts, attribution requirements, package inclusion/usage, and the final release archive remains a blocking release gate.
 
 
+
+
+## Latest inventory refresh — 2026-12-01
+
+The latest clean generated-package dependency inventory was generated on PR #176 head `b949645e0f624205f22b4b9533b76d9aa3172bd3` by Lint Script Validation run [`46611325157`](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46611325157); artifact ID `15468181449`. The report timestamp is `2026-12-01T08:55:31.907Z`. It records 97 installed package versions, zero unresolved license-metadata records, and one lockfile entry not installed on the runner. Declared SPDX counts: MIT 82, ISC 8, Apache-2.0 4, CC-BY-4.0 1, BSD-3-Clause 1, and 0BSD 1. The same nine installed MIT packages have no common license file in the installed package directory: `@alloc/quick-lru@5.3.0`, `binary-extensions@2.3.0`, `camelcase-css@2.0.1`, `clsx@2.1.1`, `dlv@1.1.3`, `escalade@3.2.0`, `is-binary-path@2.1.0`, `object-assign@4.1.1`, and `postcss-selector-parser@6.1.6`. The regenerated inventory does not close the exact-version license-text or legal review gaps. It describes the clean-install dependency tree used for validation, not third-party code vendored in the customer ZIP.
+
 ## Follow-up: upstream license-file spot check — 2026-12-01
 
 A preliminary manual spot check was performed for the nine installed packages listed above. The upstream repository's current default-branch license file was retrieved and read for eight packages:
