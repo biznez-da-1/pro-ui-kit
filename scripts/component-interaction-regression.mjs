@@ -235,7 +235,7 @@ try {
   await uploadInput.setInputFiles([jpgFile, pngFile]);
   await expectSelectedFiles(3, ["test.svg", "photo.jpg", "photo.png"]);
   await uploadInput.setInputFiles(jpgFile);
-  await page.getByText("3 file(s) selected: test.svg, photo.jpg, photo.png").waitFor();
+  await expectSelectedFiles(3, ["test.svg", "photo.jpg", "photo.png"]);
 
   // Removing a selected file updates both the list and the consumer callback.
   await page.getByRole("button", { name: "Remove photo.jpg" }).click();
