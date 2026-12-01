@@ -62,3 +62,19 @@ Until provenance can be established from contemporaneous drafting/source records
 ## Required next action
 
 Keep the source-provenance, third-party-code, customer-notice, and commercial-license release gates open. Resolve the FileUpload source history before building a sale-ready archive. Do not merge, publish, enable checkout, or distribute a customer ZIP as a result of this review.
+
+## Follow-up review of the replacement implementation — 2026-12-01
+
+The consolidated PR replaces the original-snapshot `FileUpload` implementation with a new reducer-driven implementation. The current file differs materially in its internal structure and behavior:
+
+- Uses a reducer with explicit drag, reject, select, and remove actions rather than the upstream component's pair of `useState` values.
+- Adds explicit extension/MIME accept-rule evaluation and reports rejected file types.
+- Uses a positive-finite-only size-limit predicate, preserving unlimited behavior for zero, negative, non-finite, or absent values.
+- Deduplicates multi-file additions by file name, size, modification time, and MIME type.
+- Clears the native input value after selection so the same file can be selected again.
+- Uses a native button for the drop target and has separate drag-leave containment handling.
+- Adds live status announcements for rejected files and different markup/styling.
+
+These changes mean the current source is not a line-for-line copy of the upstream FileInput and has a materially different implementation. However, it retains the same broad component purpose, much of the same prop surface, and familiar upload UX structure (file input, drop zone, selected-file list, and per-file removal). This follow-up is a technical comparison, not a legal conclusion about substantial similarity, independent creation, or copyright status.
+
+The rewrite does not establish who authored the original-snapshot component or whether the original was adapted from the candidate upstream source. It also does not independently prove that the replacement was conceived without reference to the upstream implementation. Keep the conservative MIT notice and third-party carve-out in place, leave owner provenance attestations unchecked where uncertain, and require human/legal review before sale.
