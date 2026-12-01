@@ -35,7 +35,7 @@ try {
   await page.getByRole("menu").waitFor({ state: "detached" });
   await dropdownTrigger.click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
-  await page.getByText("Last action: Edit selected").waitFor();
+  await page.locator("#component-button").getByText("Last action: Edit selected").waitFor();
 
   // Popover supports keyboard activation and Escape dismissal.
   const popoverTrigger = page.getByRole("button", { name: "Open Popover" });
