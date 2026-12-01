@@ -278,7 +278,7 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   };
-  await page.locator("#component-fileupload button").dispatchEvent("drop", {
+  await page.locator("#component-fileupload > button").dispatchEvent("drop", {
     dataTransfer: await page.evaluateHandle((file) => {
       const transfer = new DataTransfer();
       transfer.items.add(new File([new Uint8Array(file.bytes)], file.name, { type: file.mimeType }));
