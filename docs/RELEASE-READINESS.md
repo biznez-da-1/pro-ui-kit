@@ -11,7 +11,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 ## Product package
 - [ ] Build and inspect a clean, versioned customer ZIP that includes only approved component source, shared utilities, required config examples, final customer license/notices, and documentation. The current ZIP builder creates a preview-only archive with a release-blocker notice, not a sale-ready product.
 - [ ] Exclude the showcase application, CI workflows, internal test scripts, secrets, local environment files, and development artifacts unless intentionally included.
-- [ ] Verify all 40 components in the package against the exported component index and showcase.
+- [ ] Verify the 39-component customer package against its filtered export index and catalog; the internal showcase retains 40 components.
 - [x] Include a quick-start guide tested from a fresh React consumer project; the CI consumer smoke tests also build the package in fresh Vite and Next.js App Router applications.
 - [x] Provide a packaged component catalog with copy/paste examples and documented import paths; CI verifies the catalog is included. Confirm any additional peer-dependency notes against the final dependency set before release.
 - [x] Verify the generated package installs and builds in clean Vite and Next.js consumer projects in CI.
@@ -60,7 +60,7 @@ Verified on current PR #176 head `b949645e0f624205f22b4b9533b76d9aa3172bd3` by G
 - [x] Component interaction regression suite passes.
 - [x] `FileUpload` preserves the prior unlimited behavior for `maxSize={0}`; a browser regression test uploads a file larger than the 5 MB limited example.
 - [x] Automated homepage axe scan completes with no detected violations; report artifact is retained by CI. Manual review and any incomplete checks remain outstanding.
-- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
+- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI must verify exactly 39 customer component files, no `FileUpload.tsx` or its barrel export, no `node_modules` or hidden files, and the release-blocker notice.
 - [ ] Checkout test and secure post-payment delivery test pass; payment and delivery are not implemented or verified.
 - [ ] Release version, changelog, and support contact are included.
 
