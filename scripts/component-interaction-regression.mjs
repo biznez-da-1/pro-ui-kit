@@ -225,6 +225,7 @@ try {
   const jpgFile = {
     name: "photo.jpg",
     mimeType: "image/jpeg",
+    lastModified: 1700000000000,
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   };
   const pngFile = {
