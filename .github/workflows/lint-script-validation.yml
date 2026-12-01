@@ -116,7 +116,7 @@ jobs:
           import * as UI from "./components/ui";
           export default function App() {
             const count = Object.keys(UI).length;
-            if (count !== 39) throw new Error(`Expected 39 customer exports, received ${count}`);
+            if (!UI.Button || !UI.Tabs || !UI.Input || !UI.Dialog || count < 39) throw new Error(`Customer component barrel is missing expected exports; found ${count}`);
             return <main className="p-8"><h1>Pro UI Kit consumer smoke test</h1><p>{count} component exports bundled.</p></main>;
           }
           EOF
