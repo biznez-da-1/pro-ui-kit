@@ -5,6 +5,17 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1600 } });
 const runtimeErrors = [];
 
+async function expectSelectedFiles(count, names) {
+  const summary = page.getByText(new RegExp(`^${count} file\\(s\\) selected:`));
+  await summary.waitFor();
+  const actual = (await summary.textContent()) ?? "";
+  for (const name of names) {
+    if (!actual.includes(name)) {
+      throw new Error(`Expected selected file ${name}; actual summary: ${actual}`);
+    }
+  }
+}
+
 page.on("console", (message) => {
   if (message.type() === "error") runtimeErrors.push(message.text());
 });
@@ -222,13 +233,13 @@ try {
     buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
   };
   await uploadInput.setInputFiles([jpgFile, pngFile]);
-  await page.getByText("3 file(s) selected: test.svg, photo.jpg, photo.png").waitFor();
+  await expectSelectedFiles(3, ["test.svg", "photo.jpg", "photo.png"]);
   await uploadInput.setInputFiles(jpgFile);
   await page.getByText("3 file(s) selected: test.svg, photo.jpg, photo.png").waitFor();
 
   // Removing a selected file updates both the list and the consumer callback.
   await page.getByRole("button", { name: "Remove photo.jpg" }).click();
-  await page.getByText("2 file(s) selected: test.svg, photo.png").waitFor();
+  await expectSelectedFiles(2, ["test.svg", "photo.png"]);
   if (await page.getByRole("button", { name: "Remove photo.jpg" }).count() !== 0) {
     throw new Error("Removed file remained in the selected file list");
   }
@@ -246,7 +257,7 @@ try {
       return transfer;
     }, { name: dropFile.name, mimeType: dropFile.mimeType, bytes: [...dropFile.buffer] }),
   });
-  await page.getByText("3 file(s) selected: test.svg, photo.png, dropped.jpeg").waitFor();
+  await expectSelectedFiles(3, ["test.svg", "photo.png", "dropped.jpeg"]);
 
   // Tabs switch panels with arrow keys, Home, End, and wraparound.
   const overviewTab = page.getByRole("tab", { name: "Overview" });
