@@ -7,7 +7,12 @@ const runtimeErrors = [];
 
 async function expectSelectedFiles(count, names) {
   const summary = page.getByText(new RegExp(`^${count} file\\(s\\) selected:`));
-  await summary.waitFor();
+  try {
+    await summary.waitFor({ timeout: 5000 });
+  } catch {
+    const pageText = (await page.locator("body").innerText()).replace(/\\s+/g, " ").slice(0, 1800);
+    throw new Error(`Expected ${count} selected files including ${names.join(", ")}; current page text: ${pageText}`);
+  }
   const actual = (await summary.textContent()) ?? "";
   for (const name of names) {
     if (!actual.includes(name)) {
