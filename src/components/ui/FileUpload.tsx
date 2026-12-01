@@ -153,7 +153,7 @@ export function FileUpload({
         </span>
         {accept && <span className="text-xs text-neutral-400">Accepted formats: {accept}</span>}
         {typeof maxSize === "number" && maxSize > 0 && (
-          <span className="text-xs text-neutral-500">Maximum size per file: {formatBytes(maxSize)}</span>
+          <span className="text-xs text-neutral-400">Maximum size per file: {formatBytes(maxSize)}</span>
         )}
       </div>
 
