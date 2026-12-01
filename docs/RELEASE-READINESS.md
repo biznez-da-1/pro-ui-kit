@@ -42,13 +42,19 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Send buyer receipt and download instructions.
 
 ## Quality gates
-Verified on PR head `a8cc0332f7e84810d5015b87b3ac35ff0af96535` by GitHub Actions on 2026-11-30: A11y Fix Validation run `46500355683`, Component Interaction Regression run `46500355355`, and Lint Script Validation run `46500355361`; all three completed successfully. The package validation regenerated the source package, passed fresh Vite and Next.js App Router consumer builds, and verified the ZIP preview includes the full third-party MIT notice. The latest lint/package run also regenerated the customer source package, passed the fresh Vite and Next.js App Router consumer builds, verified the ZIP preview, and asserted that the full third-party MIT notice is present in the archive:
+
+Verified on PR head `4c93f62cb5c78ed2bdd57cd32d3d116ffb357da6` by GitHub Actions on 2026-12-01:
+- A11y Fix Validation run `46579835548`: **success**.
+- Component Interaction Regression run `46579835573`: **success**.
+- Lint Script Validation run `46579835531`: **success**.
+- The lint/package workflow completed the production build, generated-package checks, and fresh Vite and Next.js App Router consumer builds. This is CI verification of the package preview, not approval of a customer-ready release archive.
+
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
 - [x] Component interaction regression suite passes.
-- [x] Automated homepage axe scan completes and accessibility report is uploaded; manual review and any incomplete checks remain outstanding.
-- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI also verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
+- [x] Automated homepage axe scan completes with no detected violations; report artifact is retained by CI. Manual review and any incomplete checks remain outstanding.
+- [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
 - [ ] Checkout test and secure post-payment delivery test pass; payment and delivery are not implemented or verified.
 - [ ] Release version, changelog, and support contact are included.
 
