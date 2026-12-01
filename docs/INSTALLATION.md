@@ -55,7 +55,7 @@ Check for known moderate-or-higher dependency vulnerabilities with:
 npm audit --audit-level=moderate
 ```
 
-The scheduled dependency audit workflow also runs in GitHub Actions.
+Run this check before preparing a release and review the full audit output before updating dependencies. The current GitHub Actions workflow list does not include a scheduled npm audit job, so this command must be run manually.
 
 ## Importing components into another app
 
