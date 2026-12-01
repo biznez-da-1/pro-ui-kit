@@ -43,16 +43,17 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 
 ## Quality gates
 
-Verified on PR head `c1ccb76dd48dc85ae707023204d79869e26b59e6` by GitHub Actions on 2026-12-01:
-- A11y Fix Validation run `46599169004`: **success**; includes TypeScript, lint, production build, browser interaction regression, homepage axe scan, and the npm dependency-audit gate.
-- Component Interaction Regression run `46599169051`: **success**.
-- On this documentation-only head, the `pro-ui-kit.` Vercel status context succeeded; the `pro-ui-kit` and `pro-ui-kit-bt18` contexts were blocked by the account's daily deployment quota. Earlier code-validation head `6bb9e1720e8b9154266ade80150a21b8e1994d9e` had all three Vercel contexts succeed. Neither result is a manual visual/browser smoke test.
-- Earlier lint/package CI verified the generated-package checks and fresh Vite and Next.js App Router consumer builds. This is CI verification of the package preview, not approval of a customer-ready release archive.
+Verified on PR head `3edc8980e15d16669cb8d649c7c28b2c1b1991c7` by GitHub Actions on 2026-12-01:
+- A11y Fix Validation run `46607489153`: **success**; TypeScript, lint, production build, homepage axe scan, and npm dependency-audit gate all passed.
+- Component Interaction Regression run `46607489100`: **success**; includes the dedicated `maxSize={0}` regression uploading a file larger than 5 MB, alongside the existing upload and component interaction checks.
+- Vercel preview status contexts on this head were blocked by the account's daily deployment quota. This is not evidence of an application-code build failure and does not replace a manual visual/browser smoke test.
+- Earlier lint/package CI verified generated-package checks and fresh Vite and Next.js App Router consumer builds. This is CI verification of the package preview, not approval of a customer-ready release archive.
 
 - [x] TypeScript check passes.
 - [x] Lint passes.
 - [x] Production build passes.
 - [x] Component interaction regression suite passes.
+- [x] `FileUpload` preserves the prior unlimited behavior for `maxSize={0}`; a browser regression test uploads a file larger than the 5 MB limited example.
 - [x] Automated homepage axe scan completes with no detected violations; report artifact is retained by CI. Manual review and any incomplete checks remain outstanding.
 - [x] Fresh install, generated-package type-check, Vite consumer build, Next.js App Router consumer build, and ZIP preview integrity pass; CI verifies exactly 40 component files, no `node_modules` or hidden files, and the release-blocker notice.
 - [ ] Checkout test and secure post-payment delivery test pass; payment and delivery are not implemented or verified.
