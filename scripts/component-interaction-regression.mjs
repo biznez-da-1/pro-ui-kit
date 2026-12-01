@@ -10,7 +10,7 @@ async function expectSelectedFiles(count, names) {
   try {
     await summary.waitFor({ timeout: 5000 });
   } catch {
-    const pageText = (await page.locator("body").innerText()).replace(/\\s+/g, " ").slice(0, 1800);
+    const pageText = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 1800);
     throw new Error(`Expected ${count} selected files including ${names.join(", ")}; current page text: ${pageText}`);
   }
   const actual = (await summary.textContent()) ?? "";
