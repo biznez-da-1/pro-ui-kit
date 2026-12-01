@@ -9,11 +9,11 @@
 - Build script: `npm run build`.
 - Repository root: project root (no monorepo root directory is configured in the repository).
 - No custom `vercel.json` was found in the current branch; the project should use Vercel's standard Next.js framework detection unless the owner chooses different settings.
-- The latest validated code head is `0f900d1e4404268c6b19a302a559203c5f3e87f7` (2026-12-01). Lint/package validation, accessibility validation, and component interaction regression all passed on that commit. The package validation included fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
+- The latest fully validated application code head remains `223c132c5dfcd95e4296c445d2de04ca713b1c6d`; subsequent commits through `1f87a2ce8c2a508eb9a42c4fc8f6921cb1299059` add CI workflows and documentation only. On `b949645e0f624205f22b4b9533b76d9aa3172bd3`, all four workflows passed, including fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
 
 ## Account and project connection check — 2026-12-01
 
-A fresh read-only check of the authenticated Vercel connection shows one team: `mondragonsilvestre621-6688s-projects` on the Hobby plan. Its only Git-linked project is `biznez-d-1`, connected to repository `biznez-da-1/biznez-da-1-app`. Pro UI Kit is not among the linked projects exposed by this connection. A separate project lookup in the earlier check returned no project named `pro-ui-kit` in the selected team.
+A fresh read-only check of the authenticated Vercel connection shows one team: `mondragonsilvestre621-6688s-projects` on the Hobby plan. Its only Git-linked project is `biznez-d-1`, connected to repository `biznez-da-1/biznez-da-1-app`. Pro UI Kit is not among the linked projects exposed by this connection. A separate project lookup in the earlier check returned no project named `pro-ui-kit` in the selected team. A later attempt to create a separate `pro-ui-kit` project without deploying returned **403 Forbidden (insufficient permission)**; no project was created. The connected account/team currently cannot perform that setup through the available Vercel access.
 
 This confirms the music website is the only linked project visible in this connection. Do not reuse it for Pro UI Kit. The Pro UI Kit project must be separately created or located in the correct Vercel team/account before any Preview deployment.
 
