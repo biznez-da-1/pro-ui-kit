@@ -198,7 +198,7 @@ try {
   await filterBar.getByText("Current filter: all").waitFor();
 
   // FileUpload accepts an allowed SVG and reports the selected file.
-  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+  await page.locator('#component-fileupload input[type="file"]').first().setInputFiles({
     name: "test.svg",
     mimeType: "image/svg+xml",
     buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'),
@@ -206,7 +206,7 @@ try {
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
   // Oversized files are rejected and the size limit is announced accessibly.
-  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+  await page.locator('#component-fileupload input[type="file"]').first().setInputFiles({
     name: "oversized.png",
     mimeType: "image/png",
     buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
@@ -228,7 +228,7 @@ try {
   }
 
   // Unsupported extensions are rejected without changing the existing selection.
-  await page.locator('#component-fileupload input[type="file"]').setInputFiles({
+  await page.locator('#component-fileupload input[type="file"]').first().setInputFiles({
     name: "notes.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("not an image"),
@@ -238,7 +238,7 @@ try {
   await page.getByText("1 file(s) selected: test.svg").waitFor();
 
   // Multiple valid files append, and selecting the same file twice does not duplicate it.
-  const uploadInput = page.locator('#component-fileupload input[type="file"]');
+  const uploadInput = page.locator('#component-fileupload input[type="file"]').first();
   const jpgFile = {
     name: "photo.jpg",
     mimeType: "image/jpeg",
