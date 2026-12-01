@@ -309,7 +309,7 @@ export default function Home() {
 
       case "PricingCard":
         return (
-          <div className="max-w-sm">
+          <div className="max-w-sm space-y-3">
             <PricingCard
               title="Starter Kit"
               price="$29"
@@ -318,6 +318,9 @@ export default function Home() {
               features={["Reusable components", "TypeScript source", "Lifetime access"]}
               button={<Button className="w-full" onClick={() => setSelectedAction("PricingCard demo clicked")}>Choose plan</Button>}
             />
+            <p aria-live="polite" className="text-sm text-zinc-400">
+              Last action: {selectedAction}
+            </p>
           </div>
         );
 
