@@ -43,11 +43,13 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 
 ## Quality gates
 
-Verified on PR head `3edc8980e15d16669cb8d649c7c28b2c1b1991c7` by GitHub Actions on 2026-12-01:
-- A11y Fix Validation run `46607489153`: **success**; TypeScript, lint, production build, homepage axe scan, and npm dependency-audit gate all passed.
-- Component Interaction Regression run `46607489100`: **success**; includes the dedicated `maxSize={0}` regression uploading a file larger than 5 MB, alongside the existing upload and component interaction checks.
-- Vercel preview status contexts on this head were blocked by the account's daily deployment quota. This is not evidence of an application-code build failure and does not replace a manual visual/browser smoke test.
-- Earlier lint/package CI verified generated-package checks and fresh Vite and Next.js App Router consumer builds. This is CI verification of the package preview, not approval of a customer-ready release archive.
+Verified on consolidated PR #176 head `d84fde0bd097f160e8a0579e0d7b60a389a33efb` by GitHub Actions on 2026-12-01:
+- Lint Script Validation run `46608156157`: **success**. It passed lint, TypeScript, production build, generated package syntax and content checks, clean generated-package install/type-check, exact installed dependency inventory, fresh Vite consumer build, fresh Next.js App Router consumer build, and ZIP preview integrity/SHA-256 checks.
+- A11y Fix Validation run `46608156274`: **success**, including TypeScript, lint, production build, homepage axe scan, and npm dependency-audit gate.
+- Component Interaction Regression run `46608156272`: **success**, including the dedicated `maxSize={0}` regression uploading a file larger than 5 MB.
+- The exact generated-package dependency inventory artifact from run `46608156157` records 97 installed package versions, zero unresolved license-metadata records, and one lockfile entry not installed on the runner. Declared licenses: MIT 82, ISC 8, Apache-2.0 4, CC-BY-4.0 1, BSD-3-Clause 1, and 0BSD 1. Nine installed packages declare MIT but have no common license file in their installed package directory; inspect exact upstream texts and notice obligations before release. The CC-BY-4.0 `caniuse-lite` package is in the CI dependency tree, not bundled in the customer ZIP.
+- ZIP verification confirms 40 component source files, the release-blocker notice, and the full conservative FileUpload MIT notice; no `node_modules` or hidden files are included. Vite and Next.js consumer builds passed. This remains a preview archive, not an approved customer release.
+- Vercel preview status contexts were blocked by the account's daily deployment quota. This is not evidence of an application-code build failure and does not replace a manual visual/browser smoke test.
 
 - [x] TypeScript check passes.
 - [x] Lint passes.
