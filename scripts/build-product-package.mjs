@@ -36,9 +36,9 @@ for (const componentFile of excludedComponents) {
 }
 const internalBarrel = fs.readFileSync(path.join(uiSource, "index.ts"), "utf8");
 const customerBarrel = internalBarrel
-  .split("\\n")
+  .split("\n")
   .filter((line) => !line.includes('from "./FileUpload"'))
-  .join("\\n");
+  .join("\n");
 fs.writeFileSync(path.join(uiTarget, "index.ts"), customerBarrel);
 fs.copyFileSync(sharedSource, sharedTarget);
 
@@ -118,7 +118,7 @@ fs.writeFileSync(path.join(output, "RELEASE-BLOCKER.txt"), `PRE-RELEASE PACKAGE 
 
 const customerCatalog = fs.readFileSync(path.join(root, "docs", "COMPONENTS.md"), "utf8")
   .replace("40 editable React components", "39 editable React components (FileUpload is excluded pending provenance review)")
-  .replace("- **FileUpload** — file selection UI.\\n", "");
+  .replace("- **FileUpload** — file selection UI.\n", "");
 fs.writeFileSync(path.join(output, "docs", "COMPONENTS.md"), customerCatalog);
 fs.copyFileSync(path.join(root, "docs", "THIRD-PARTY-NOTICES.md"), path.join(output, "THIRD-PARTY-NOTICES.md"));
 
