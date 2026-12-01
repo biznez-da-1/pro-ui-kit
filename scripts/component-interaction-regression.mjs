@@ -289,7 +289,7 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   };
-  await page.getByRole("button", { name: /Choose files or drag them/ }).dispatchEvent("drop", {
+  await page.getByRole("button", { name: /Choose files or drag them/ }).first().dispatchEvent("drop", {
     dataTransfer: await page.evaluateHandle((file) => {
       const transfer = new DataTransfer();
       transfer.items.add(new File([new Uint8Array(file.bytes)], file.name, { type: file.mimeType }));
