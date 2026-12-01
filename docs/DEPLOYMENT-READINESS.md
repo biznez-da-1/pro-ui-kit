@@ -11,9 +11,11 @@
 - No custom `vercel.json` was found in the current branch; the project should use Vercel's standard Next.js framework detection unless the owner chooses different settings.
 - The latest validated code head is `83716c9c3aedde0847825ee7503ef44180aac653` (2026-12-01). Lint/package validation, accessibility validation, and component interaction regression all passed on that commit. The package validation included fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
 
-## Account and project connection check — 2026-11-30
+## Account and project connection check — 2026-12-01
 
-The authenticated Vercel account/team context currently exposes one Git-linked project: `biznez-d-1`, connected to repository `biznez-da-1/biznez-da-1-app`. A project search for `pro-ui-kit` returned no project, and deployment history for that app name returned no deployments in the selected team.
+A fresh read-only check of the authenticated Vercel connection shows one team: `mondragonsilvestre621-6688s-projects` on the Hobby plan. Its only Git-linked project is `biznez-d-1`, connected to repository `biznez-da-1/biznez-da-1-app`. Pro UI Kit is not among the linked projects exposed by this connection. A separate project lookup in the earlier check returned no project named `pro-ui-kit` in the selected team.
+
+This confirms the music website is the only linked project visible in this connection. Do not reuse it for Pro UI Kit. The Pro UI Kit project must be separately created or located in the correct Vercel team/account before any Preview deployment.
 
 The previously shared preview hostname `pro-ui-kit-kappa.vercel.app` may belong to another Vercel team/account or an older project that is not accessible through the current connection. Its existence alone does not prove the present Git branch is connected or deployable from the current account.
 
