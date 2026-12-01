@@ -9,7 +9,7 @@
 - Build script: `npm run build`.
 - Repository root: project root (no monorepo root directory is configured in the repository).
 - No custom `vercel.json` was found in the current branch; the project should use Vercel's standard Next.js framework detection unless the owner chooses different settings.
-- The CI pipeline has successfully run the production Next.js build and component interaction browser regression on commit `40e7711f9c876676dbaf3ab1e046d6a06396b954`.
+- The latest validated code head is `83716c9c3aedde0847825ee7503ef44180aac653` (2026-12-01). Lint/package validation, accessibility validation, and component interaction regression all passed on that commit. The package validation included fresh Vite and Next.js App Router consumer builds; this verifies build compatibility, not a hosted Preview deployment.
 
 ## Account and project connection check — 2026-11-30
 
