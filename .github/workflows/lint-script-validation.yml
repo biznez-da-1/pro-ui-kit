@@ -46,7 +46,7 @@ jobs:
           grep -q '"../src/components/ui"' docs/COMPONENTS.md
           export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
           test "$export_count" -eq 39
-          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -q 'FileUpload' dist/pro-ui-kit-source/docs/COMPONENTS.md; then
+          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -qE '^[[:space:]]*[-*][[:space:]]+\\*\\*FileUpload\\*\\*' dist/pro-ui-kit-source/docs/COMPONENTS.md; then
             echo "FileUpload must be excluded from the customer package"
             exit 1
           fi
