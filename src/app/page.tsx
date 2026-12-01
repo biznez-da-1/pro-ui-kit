@@ -2,13 +2,11 @@
 
 import * as React from "react";
 import {
-  Activity,
   ArrowRight,
   Bell,
   Check,
   ChevronRight,
   Code2,
-  Download,
   Folder,
   Home as HomeIcon,
   Layers3,
@@ -801,23 +799,23 @@ export default function Home() {
             items={[
               {
                 id: "1",
-                title: "New component added",
-                description: "CommandMenu is now available.",
-                timestamp: "2 minutes ago",
+                title: "Sample: component added",
+                description: "Illustrative activity only — not a live project event.",
+                timestamp: "Example",
                 icon: <Layers3 size={16} />,
               },
               {
                 id: "2",
-                title: "Build completed",
-                description: "Production build passed successfully.",
-                timestamp: "15 minutes ago",
+                title: "Sample: build completed",
+                description: "Example event only — check CI for actual build status.",
+                timestamp: "Example",
                 icon: <Check size={16} />,
               },
               {
                 id: "3",
-                title: "Project updated",
-                description: "Showcase improvements committed.",
-                timestamp: "1 hour ago",
+                title: "Sample: project updated",
+                description: "Illustrative activity only — not a live project event.",
+                timestamp: "Example",
                 icon: <Zap size={16} />,
               },
             ]}
@@ -869,27 +867,21 @@ export default function Home() {
           <div className="grid gap-4 md:grid-cols-3">
             <StatCard
               title="Components"
-              value={41}
-              description="Production-ready building blocks"
-              trend={12}
-              trendLabel="vs last build"
+              value={40}
+              description="Exported components (verified source count)"
               icon={<Layers3 size={18} />}
             />
             <StatCard
               title="Downloads"
-              value="2,481"
-              description="This month"
-              trend={24}
-              trendLabel="growth"
-              icon={<Download size={18} />}
+              value="—"
+              description="Live download analytics are not connected."
+              icon={<Layers3 size={18} />}
             />
             <StatCard
-              title="Status"
-              value="Live"
-              description="All systems operational"
-              trend={1}
-              trendLabel="stable"
-              icon={<Activity size={18} />}
+              title="System status"
+              value="Not connected"
+              description="Live system monitoring is not connected."
+              icon={<Layers3 size={18} />}
             />
           </div>
         );
