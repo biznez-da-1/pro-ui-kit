@@ -10,8 +10,9 @@ async function expectSelectedFiles(count, names) {
   try {
     await summary.waitFor({ timeout: 5000 });
   } catch {
-    const pageText = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 1800);
-    throw new Error(`Expected ${count} selected files including ${names.join(", ")}; current page text: ${pageText}`);
+    const actualSummary = await page.getByText(/\\d+ file\\(s\\) selected:/).textContent().catch(() => null);
+    const componentText = await page.locator("#component-fileupload").innerText().catch(() => "FileUpload demo not found");
+    throw new Error(`Expected ${count} selected files including ${names.join(", ")}; actual callback summary: ${actualSummary ?? "not found"}; component text: ${componentText}`);
   }
   const actual = (await summary.textContent()) ?? "";
   for (const name of names) {
