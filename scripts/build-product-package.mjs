@@ -101,7 +101,7 @@ The individual-developer license business model has been approved, but final cus
 `);
 const customerCatalog = fs.readFileSync(path.join(root, "docs", "COMPONENTS.md"), "utf8")
   .replace("40 editable React components", "39 editable React components (FileUpload is excluded pending provenance review)")
-  .replace("- **FileUpload** — file selection UI.\n", "");
+  .split(/\r?\n/).filter(line => !line.includes("- **FileUpload**")).join("\n");
 fs.writeFileSync(path.join(output, "docs", "COMPONENTS.md"), customerCatalog);
 fs.copyFileSync(path.join(root, "docs", "THIRD-PARTY-NOTICES.md"), path.join(output, "THIRD-PARTY-NOTICES.md"));
 fs.writeFileSync(path.join(output, "README.md"), `# Pro UI Kit — Source Package
