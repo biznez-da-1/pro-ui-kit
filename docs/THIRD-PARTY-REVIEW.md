@@ -161,3 +161,8 @@ A second pass attempted to retrieve license text at version-specific Git refs ra
 The five retrieved version-specific license files contain MIT notice language. For `dlv`, the exact version-specific manifest declares MIT but the license text itself was not found. The three remaining packages have only current-upstream license evidence, not exact-version confirmation.
 
 **Release consequence:** this reduces the open review from nine packages to four with exact-version text/notice gaps (three unresolved Git-ref mappings plus `dlv`'s missing license text). It does not mean four licensing defects exist. Resolve those gaps from the exact npm tarballs or authoritative release metadata, then include required notices if any dependency code is ever redistributed. All nine remain listed for human review until that evidence is recorded.
+
+
+## Inventory refresh on latest validated PR head — 2026-12-01
+
+The clean generated-package dependency inventory was regenerated on PR head `0f900d1e4404268c6b19a302a559203c5f3e87f7` by Lint Script Validation run [`46610140562`](https://github.com/biznez-da-1/pro-ui-kit/actions/runs/46610140562). The retained artifact is `pro-ui-kit-third-party-license-inventory` (artifact ID `15468055557`). Its report was inspected: 97 installed package versions, zero unresolved license-metadata records, one lockfile entry not installed on the runner, and the same declared-license counts as the previous run (MIT 82, ISC 8, Apache-2.0 4, CC-BY-4.0 1, BSD-3-Clause 1, 0BSD 1). The same nine packages have declared MIT metadata but no common license file in the installed package directory. The regenerated report does not close the human review or exact-version notice gaps documented above.
