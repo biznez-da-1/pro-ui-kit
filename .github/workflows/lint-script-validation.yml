@@ -46,7 +46,10 @@ jobs:
           grep -q '"../src/components/ui"' docs/COMPONENTS.md
           export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
           test "$export_count" -eq 39
-          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -q 'FileUpload' dist/pro-ui-kit-source/docs/COMPONENTS.md; then\n            echo "FileUpload must be excluded from the customer package"\n            exit 1\n          fi\n          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
+          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -q 'FileUpload' dist/pro-ui-kit-source/docs/COMPONENTS.md; then
+            echo "FileUpload must be excluded from the customer package"
+            exit 1
+          fi\n          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
             echo "Unrewritten repository alias found in generated package"
             exit 1
           fi
