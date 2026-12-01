@@ -140,3 +140,24 @@ All eight retrieved files contain MIT grant and notice language. The upstream `d
 **Scope limitation:** these were current upstream default-branch files, not source files fetched from immutable tags/commits corresponding to each exact installed package version. This check therefore narrows the review but does not close it. Before sale, verify the exact npm tarballs or immutable upstream release commits for the pinned versions, confirm the full notice text and copyright holders, and determine whether any of these packages are redistributed or merely installed by the buyer. The customer ZIP currently excludes `node_modules`; the nine packages are in the CI-installed dependency tree, not nine vendored libraries in the ZIP.
 
 No dependency license was changed or reclassified by this spot check. The nine-package review remains open pending exact-version verification and legal review.
+
+
+## Follow-up: immutable version-reference verification — 2026-12-01
+
+A second pass attempted to retrieve license text at version-specific Git refs rather than relying on the upstream default branch.
+
+| Package | CI version | Version-specific result |
+| --- | --- | --- |
+| `@alloc/quick-lru` | `5.3.0` | Retrieved the MIT license from the `v5.3.0` ref. |
+| `clsx` | `2.1.1` | Retrieved the MIT license from the `v2.1.1` ref. |
+| `escalade` | `3.2.0` | Retrieved the MIT license from the `v3.2.0` ref. |
+| `object-assign` | `4.1.1` | Retrieved the MIT license from the `v4.1.1` ref. |
+| `postcss-selector-parser` | `6.1.6` | Retrieved `LICENSE-MIT` from the `6.1.6` ref. |
+| `dlv` | `1.1.3` | Retrieved the `1.1.3` `package.json`; it declares MIT. No root license file was found at that ref. |
+| `binary-extensions` | `2.3.0` | Exact `2.3.0` Git ref was not found by this check. Current upstream default-branch license was retrieved, but exact-version text remains unverified. |
+| `camelcase-css` | `2.0.1` | Exact `2.0.1` Git ref was not found by this check. Current upstream default-branch license was retrieved, but exact-version text remains unverified. |
+| `is-binary-path` | `2.1.0` | Exact `2.1.0` Git ref was not found by this check. Current upstream default-branch license was retrieved, but exact-version text remains unverified. |
+
+The five retrieved version-specific license files contain MIT notice language. For `dlv`, the exact version-specific manifest declares MIT but the license text itself was not found. The three remaining packages have only current-upstream license evidence, not exact-version confirmation.
+
+**Release consequence:** this reduces the open review from nine packages to four with exact-version text/notice gaps (three unresolved Git-ref mappings plus `dlv`'s missing license text). It does not mean four licensing defects exist. Resolve those gaps from the exact npm tarballs or authoritative release metadata, then include required notices if any dependency code is ever redistributed. All nine remain listed for human review until that evidence is recorded.
