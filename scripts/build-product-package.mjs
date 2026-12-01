@@ -27,8 +27,19 @@ const sharedTarget = path.join(output, "src", "lib", "cn.ts");
 fs.mkdirSync(uiTarget, { recursive: true });
 fs.mkdirSync(path.dirname(sharedTarget), { recursive: true });
 fs.cpSync(uiSource, uiTarget, { recursive: true });
-// The barrel export is required for the documented package import path.
-fs.copyFileSync(path.join(uiSource, "index.ts"), path.join(uiTarget, "index.ts"));
+// FileUpload remains in the internal showcase while its provenance is unresolved.
+// Exclude it from the customer source package and generate a matching barrel.
+const excludedComponents = new Set(["FileUpload.tsx"]);
+for (const componentFile of excludedComponents) {
+  const excludedPath = path.join(uiTarget, componentFile);
+  if (fs.existsSync(excludedPath)) fs.unlinkSync(excludedPath);
+}
+const internalBarrel = fs.readFileSync(path.join(uiSource, "index.ts"), "utf8");
+const customerBarrel = internalBarrel
+  .split("\\n")
+  .filter((line) => !line.includes('from "./FileUpload"'))
+  .join("\\n");
+fs.writeFileSync(path.join(uiTarget, "index.ts"), customerBarrel);
 fs.copyFileSync(sharedSource, sharedTarget);
 
 // Remove the source repository alias from copied component files.
@@ -105,7 +116,10 @@ fs.mkdirSync(path.join(output, "docs"), { recursive: true });
 fs.writeFileSync(path.join(output, "docs", "INSTALLATION.md"), `# Installation Guide\n\n## Requirements\n- React 18 or compatible React 18 application\n- TypeScript 5+\n- Tailwind CSS v3\n\n## Install dependencies\n\n\`\`\`bash\nnpm install clsx tailwind-merge framer-motion lucide-react\nnpm install -D typescript @types/react @types/react-dom tailwindcss postcss autoprefixer\n\`\`\`\n\n## Copy the source\nCopy \`src/components/ui\` and \`src/lib/cn.ts\` into your application, preserving the folder structure. Import components from the copied \`src/components/ui\` barrel.\n\n## Configure Tailwind\nMerge the provided \`tailwind.config.js\` content glob and PostCSS plugins into your existing configuration. Import \`src/styles/tailwind.css\` from your app entry point. Do not overwrite an existing app configuration without reviewing it.\n\n## Verify\nRun \`npx tsc --noEmit\` and your application production build.\n`);
 fs.writeFileSync(path.join(output, "RELEASE-BLOCKER.txt"), `PRE-RELEASE PACKAGE — NOT AUTHORIZED FOR SALE OR DISTRIBUTION\n\nThe individual-developer license business model has been approved, but final customer-facing legal terms have not been reviewed or included. Third-party license compatibility and required notices remain to be verified. Do not sell, publish, or distribute this archive until final legal terms are approved and all release checklist items pass.\n`);
 
-fs.copyFileSync(path.join(root, "docs", "COMPONENTS.md"), path.join(output, "docs", "COMPONENTS.md"));
+const customerCatalog = fs.readFileSync(path.join(root, "docs", "COMPONENTS.md"), "utf8")
+  .replace("40 editable React components", "39 editable React components (FileUpload is excluded pending provenance review)")
+  .replace("- **FileUpload** — file selection UI.\\n", "");
+fs.writeFileSync(path.join(output, "docs", "COMPONENTS.md"), customerCatalog);
 fs.copyFileSync(path.join(root, "docs", "THIRD-PARTY-NOTICES.md"), path.join(output, "THIRD-PARTY-NOTICES.md"));
 
 
