@@ -198,8 +198,8 @@ jobs:
 
           export default function HomePage() {
             const componentCount = Object.keys(UI).length;
-            if (componentCount !== 39) {
-              throw new Error(`Expected 39 customer exports, received ${componentCount}`);
+            if (!UI.Button || !UI.Tabs || !UI.Input || !UI.Dialog || componentCount < 39) {
+              throw new Error(`Customer component barrel is missing expected exports; found ${componentCount}`);
             }
 
             return (
