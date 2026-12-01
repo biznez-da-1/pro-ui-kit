@@ -10,8 +10,9 @@ permissions:
 
 jobs:
   compatibility:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out Cloudflare setup branch
         uses: actions/checkout@v4
@@ -26,3 +27,22 @@ jobs:
         run: npm ci
       - name: Scan Next.js compatibility with vinext
         run: npx --yes vinext check
+      - name: Initialize Cloudflare configuration without optional caching
+        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Build the Cloudflare version
+        run: npm run build:vinext
+      - name: Export generated changes for review
+        if: always()
+        run: |
+          git add -N .
+          git diff --binary > vinext-init.patch
+          echo "Generated files:"
+          git status --short
+      - name: Upload generated configuration patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinext-cloudflare-setup-patch
+          path: vinext-init.patch
+          if-no-files-found: warn
+          retention-days: 7
