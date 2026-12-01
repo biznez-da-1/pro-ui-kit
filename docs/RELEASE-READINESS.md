@@ -23,6 +23,7 @@ This checklist is the release gate for the Pro UI Kit paid product. Do not adver
 - [ ] Complete human review of actual license texts, required notices, and compatibility for the final archive; the automated inventory is a screening aid, not legal clearance.
 - [ ] Complete human provenance and legal review of `src/components/ui/FileUpload.tsx` against the pre-existing MIT-licensed Better Design FileInput. As a conservative measure, the package generator now includes the full upstream MIT notice and the commercial-license draft has a third-party carve-out; this does not establish provenance or replace review. See `docs/SOURCE-SIMILARITY-REVIEW-ADDENDUM-2026-11-30.md` and `docs/THIRD-PARTY-NOTICES.md`.
 - [ ] Complete owner source-provenance attestation and review any demo assets or copied snippets. Use `docs/SOURCE-PROVENANCE-ATTESTATION-DRAFT.md`; leave uncertain statements unchecked and obtain legal review.
+- [ ] Original `FileUpload` provenance remains explicitly uncertain per owner response recorded 2026-12-01. The rewritten implementation and conservative MIT notice do not resolve the original source history; keep this as a release blocker.
 - [ ] Confirm all third-party assets, icons, fonts, dependencies, and code have redistribution rights compatible with the package.
 - [ ] Provide a clear final customer license file and buyer-facing license summary; current third-party notices are provisional and need human/legal review.
 
