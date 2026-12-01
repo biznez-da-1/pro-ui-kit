@@ -68,7 +68,7 @@ function displaySize(bytes: number): string {
 }
 
 function hasSizeLimit(value: number | undefined): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 export function FileUpload({
