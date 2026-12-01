@@ -39,14 +39,14 @@ jobs:
       - name: Verify generated package contents
         run: |
           component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
-          test "$component_count" -eq 40
+          test "$component_count" -eq 39
           test -f dist/pro-ui-kit-source/src/components/ui/index.ts
           test -f dist/pro-ui-kit-source/docs/COMPONENTS.md
           grep -q '"./components/ui"' docs/COMPONENTS.md
           grep -q '"../src/components/ui"' docs/COMPONENTS.md
           export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
-          test "$export_count" -eq 40
-          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
+          test "$export_count" -eq 39
+          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -q 'FileUpload' dist/pro-ui-kit-source/docs/COMPONENTS.md; then\n            echo "FileUpload must be excluded from the customer package"\n            exit 1\n          fi\n          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
             echo "Unrewritten repository alias found in generated package"
             exit 1
           fi
@@ -112,7 +112,7 @@ jobs:
           import * as UI from "./components/ui";
           export default function App() {
             const count = Object.keys(UI).length;
-            if (count !== 40) throw new Error(`Expected at least 40 public exports, received ${count}`);
+            if (count !== 39) throw new Error(`Expected 39 customer exports, received ${count}`);
             return <main className="p-8"><h1>Pro UI Kit consumer smoke test</h1><p>{count} component exports bundled.</p></main>;
           }
           EOF
@@ -194,8 +194,8 @@ jobs:
 
           export default function HomePage() {
             const componentCount = Object.keys(UI).length;
-            if (componentCount < 40) {
-              throw new Error(`Expected 40 component exports, received ${componentCount}`);
+            if (componentCount !== 39) {
+              throw new Error(`Expected 39 customer exports, received ${componentCount}`);
             }
 
             return (
@@ -232,7 +232,7 @@ jobs:
           }
           const componentPrefix = "pro-ui-kit-v1-preview/src/components/ui/";
           const components = entries.filter((entry) => entry.startsWith(componentPrefix) && entry.endsWith(".tsx") && !entry.slice(componentPrefix.length).includes("/"));
-          if (components.length !== 40) throw new Error("Expected 40 component source files, found " + components.length);
+          if (components.length !== 39) throw new Error("Expected 39 customer component source files, found " + components.length);
           if (!entries.includes("pro-ui-kit-v1-preview/RELEASE-BLOCKER.txt")) throw new Error("Missing release blocker notice");
           if (!entries.includes("pro-ui-kit-v1-preview/THIRD-PARTY-NOTICES.md")) throw new Error("Missing third-party notices");
           const notices = fs.readFileSync("dist/pro-ui-kit-source/THIRD-PARTY-NOTICES.md", "utf8");
@@ -241,5 +241,5 @@ jobs:
           if (bytes.readUInt32LE(0) !== 0x04034b50) throw new Error("Invalid ZIP local header");
           if (!fs.existsSync(archive + ".sha256")) throw new Error("Missing SHA-256 manifest");
           if (!fs.readFileSync("dist/pro-ui-kit-source/RELEASE-BLOCKER.txt", "utf8").includes("NOT AUTHORIZED FOR SALE")) throw new Error("Missing release blocker notice");
-          console.log("ZIP preview verified", bytes.length, "bytes; 40 components; no dependencies bundled");
+          console.log("ZIP preview verified", bytes.length, "bytes; 39 customer components; no dependencies bundled");
           NODE
