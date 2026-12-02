@@ -71,7 +71,7 @@ export async function issueLicense(
     await crypto.subtle.sign("HMAC", key, encoder.encode(payload)),
   );
 
-  return `${LICENSE_PREFIX}-${payload}-${toBase64Url(signature)}`;
+  return `${LICENSE_PREFIX}.${payload}.${toBase64Url(signature)}`;
 }
 
 /** Validates authenticity and returns the order claims, or null if invalid. */
@@ -80,7 +80,7 @@ export async function verifyLicense(
   secret: string,
 ): Promise<LicenseClaims | null> {
   try {
-    const parts = license.split("-");
+    const parts = license.split(".");
     if (parts.length !== 3 || parts[0] !== LICENSE_PREFIX) return null;
 
     const [, payload, encodedSignature] = parts;
