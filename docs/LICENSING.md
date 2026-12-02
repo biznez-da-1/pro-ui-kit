@@ -47,8 +47,8 @@ This is the license-key cryptography layer, not the complete paid-order system. 
 
 ## Tests
 
-Run with Node.js 24:
+Run with Node.js 22.6 or newer:
 
 ```bash
-node --experimental-strip-types --test tests/license.test.ts
+npm run test:license
 ```
