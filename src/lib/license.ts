@@ -85,10 +85,13 @@ export async function verifyLicense(
 
     const [, payload, encodedSignature] = parts;
     const key = await signingKey(secret);
+    const signatureBytes = fromBase64Url(encodedSignature);
+    const signatureBuffer = new ArrayBuffer(signatureBytes.byteLength);
+    new Uint8Array(signatureBuffer).set(signatureBytes);
     const valid = await crypto.subtle.verify(
       "HMAC",
       key,
-      fromBase64Url(encodedSignature),
+      signatureBuffer,
       encoder.encode(payload),
     );
     if (!valid) return null;
