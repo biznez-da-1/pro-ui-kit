@@ -37,11 +37,17 @@ export interface PaidOrderRecord {
   customerEmail?: string | null;
 }
 
+const ORDER_STATUSES: readonly LicenseOrderStatus[] = [
+  "pending",
+  "paid",
+  "refunded",
+  "disputed",
+];
+
 /**
  * Persist a trusted provider order and its already-signed license.
- * Call only after the payment provider webhook has been authenticated and
- * the provider API/event confirms the order is paid. The UNIQUE constraint
- * makes retries idempotent; the stored key is returned on duplicate events.
+ * Call only after authenticating the provider webhook and confirming payment.
+ * Terminal refunded/disputed states cannot be overwritten by delayed paid events.
  */
 export async function persistPaidLicense(
   db: D1Database,
@@ -55,18 +61,22 @@ export async function persistPaidLicense(
     throw new Error("Order ID, product ID, and license key are required.");
   }
 
-  await db.batch([
+  const results = await db.batch([
     db.prepare(`
       INSERT INTO license_orders (
         provider_order_id, provider_customer_id, customer_email,
         product_id, payment_status
       ) VALUES (?, ?, ?, ?, 'paid')
       ON CONFLICT(provider_order_id) DO UPDATE SET
-        provider_customer_id = excluded.provider_customer_id,
-        customer_email = excluded.customer_email,
-        product_id = excluded.product_id,
-        payment_status = 'paid',
+        provider_customer_id = COALESCE(excluded.provider_customer_id, license_orders.provider_customer_id),
+        customer_email = COALESCE(excluded.customer_email, license_orders.customer_email),
+        payment_status = CASE
+          WHEN license_orders.payment_status IN ('refunded', 'disputed')
+            THEN license_orders.payment_status
+          ELSE 'paid'
+        END,
         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE license_orders.product_id = excluded.product_id
     `).bind(
       order.orderId,
       order.customerId ?? null,
@@ -75,10 +85,24 @@ export async function persistPaidLicense(
     ),
     db.prepare(`
       INSERT INTO licenses (provider_order_id, product_id, license_key)
-      VALUES (?, ?, ?)
+      SELECT ?, ?, ?
+      WHERE EXISTS (
+        SELECT 1 FROM license_orders
+        WHERE provider_order_id = ? AND product_id = ? AND payment_status = 'paid'
+      )
       ON CONFLICT(provider_order_id, product_id) DO NOTHING
-    `).bind(order.orderId, order.productId, licenseKey),
+    `).bind(
+      order.orderId,
+      order.productId,
+      licenseKey,
+      order.orderId,
+      order.productId,
+    ),
   ]);
+
+  if (results.some((result) => !result.success)) {
+    throw new Error("D1 failed to persist the order and license.");
+  }
 
   const stored = await db.prepare(`
     SELECT provider_order_id, product_id, license_key, status, created_at, revoked_at
@@ -86,34 +110,46 @@ export async function persistPaidLicense(
     WHERE provider_order_id = ? AND product_id = ?
   `).bind(order.orderId, order.productId).first<StoredLicense>();
 
-  if (!stored) throw new Error("License persistence failed; no stored license was returned.");
+  if (!stored) {
+    throw new Error("No license was stored. The order may be refunded, disputed, or inconsistent.");
+  }
   return stored;
 }
 
-/** Apply a trusted provider status update; refunds and disputes revoke the license. */
+/**
+ * Apply a trusted provider status update. Refunds/disputes are terminal and
+ * revoke existing licenses. Delayed pending events cannot downgrade paid orders.
+ */
 export async function updateOrderPaymentStatus(
   db: D1Database,
   orderId: string,
   status: LicenseOrderStatus,
 ): Promise<void> {
   if (!orderId.trim()) throw new Error("Order ID is required.");
+  if (!ORDER_STATUSES.includes(status)) throw new Error("Invalid payment status.");
 
-  await db.batch([
+  const results = await db.batch([
     db.prepare(`
       UPDATE license_orders
-      SET payment_status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-      WHERE provider_order_id = ?
-    `).bind(status, orderId),
-    db.prepare(`
-      UPDATE licenses
-      SET status = CASE WHEN ? IN ('refunded', 'disputed') THEN 'revoked' ELSE status END,
-          revoked_at = CASE
-            WHEN ? IN ('refunded', 'disputed') THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-            ELSE revoked_at
-          END
+      SET payment_status = CASE
+            WHEN payment_status IN ('refunded', 'disputed') THEN payment_status
+            WHEN payment_status = 'paid' AND ? = 'pending' THEN payment_status
+            ELSE ?
+          END,
+          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
       WHERE provider_order_id = ?
     `).bind(status, status, orderId),
+    db.prepare(`
+      UPDATE licenses
+      SET status = 'revoked',
+          revoked_at = COALESCE(revoked_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      WHERE provider_order_id = ? AND ? IN ('refunded', 'disputed')
+    `).bind(orderId, status),
   ]);
+
+  if (results.some((result) => !result.success)) {
+    throw new Error("D1 failed to update the order payment status.");
+  }
 }
 
 /** Internal lookup only. Do not expose by order ID without customer authentication. */
@@ -122,6 +158,7 @@ export async function findStoredLicense(
   orderId: string,
   productId: string,
 ): Promise<StoredLicense | null> {
+  if (!orderId.trim() || !productId.trim()) return null;
   return db.prepare(`
     SELECT provider_order_id, product_id, license_key, status, created_at, revoked_at
     FROM licenses
