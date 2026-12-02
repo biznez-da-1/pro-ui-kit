@@ -35,7 +35,7 @@ try {
   await page.getByRole("menu").waitFor({ state: "detached" });
   await dropdownTrigger.click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
-  await page.getByText("Last action: Edit selected").waitFor();
+  await page.locator("#component-button").getByText("Last action: Edit selected").waitFor();
 
   // Popover supports keyboard activation and Escape dismissal.
   const popoverTrigger = page.getByRole("button", { name: "Open Popover" });
@@ -151,6 +151,11 @@ try {
   await page.getByRole("tab", { name: "Activity" }).click();
   await page.getByText("Activity content is active.").waitFor();
 
+  // PricingCard demo action gives visible, accessible feedback.
+  const pricingDemo = page.locator("#component-pricingcard");
+  await pricingDemo.getByRole("button", { name: "Choose plan" }).click();
+  await pricingDemo.getByText("Last action: PricingCard demo clicked").waitFor();
+
   // Search filters the component list and can be cleared.
   const filter = page.getByPlaceholder("Filter components...");
   await filter.fill("Popover");
@@ -195,6 +200,7 @@ try {
       "filter bar and file upload update",
       "mobile navbar opens and closes without horizontal overflow",
       "tabs switch",
+      "PricingCard demo action announces visible feedback",
       "component search filters and clears",
       "no React hydration error #418",
     ],
