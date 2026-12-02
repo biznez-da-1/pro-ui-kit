@@ -200,6 +200,7 @@ try {
       "filter bar and file upload update",
       "mobile navbar opens and closes without horizontal overflow",
       "tabs switch",
+      "PricingCard demo action announces visible feedback",
       "component search filters and clears",
       "no React hydration error #418",
     ],
