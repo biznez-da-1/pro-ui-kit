@@ -10,6 +10,7 @@ export interface PopoverProps {
   trigger: React.ReactNode;
   children: React.ReactNode;
   align?: "left" | "center" | "right";
+  label?: string;
   className?: string;
 }
 
@@ -19,6 +20,7 @@ export function Popover({
   trigger,
   children,
   align = "left",
+  label = "Popover",
   className,
 }: PopoverProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -110,6 +112,7 @@ export function Popover({
       {open && (
         <div
           role="dialog"
+          aria-label={label}
           className={cn(
             "absolute z-50 mt-2 min-w-64 rounded-xl border border-neutral-800 bg-neutral-950 p-4 text-white shadow-2xl",
             align === "left" && "left-0",

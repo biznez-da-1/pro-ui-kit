@@ -30,14 +30,46 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const sheetId = React.useId();
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
 
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const container = sheetRef.current;
+    const getFocusable = () => Array.from(
+      container?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    );
+
+    getFocusable()[0]?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !container) return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        container.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
@@ -47,6 +79,7 @@ export function Sheet({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
@@ -57,8 +90,8 @@ export function Sheet({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "sheet-title" : undefined}
-      aria-describedby={description ? "sheet-description" : undefined}
+      aria-labelledby={title ? `${sheetId}-title` : undefined}
+      aria-describedby={description ? `${sheetId}-description` : undefined}
     >
       <button
         type="button"
@@ -68,6 +101,8 @@ export function Sheet({
       />
 
       <div
+        ref={sheetRef}
+        tabIndex={-1}
         className={cn(
           "fixed z-10 overflow-y-auto bg-neutral-950 p-6 shadow-2xl",
           "border-neutral-800",
@@ -88,7 +123,7 @@ export function Sheet({
           <div className="mb-6 pr-10">
             {title && (
               <h2
-                id="sheet-title"
+                id={`${sheetId}-title`}
                 className="text-xl font-semibold text-white"
               >
                 {title}
@@ -97,7 +132,7 @@ export function Sheet({
 
             {description && (
               <p
-                id="sheet-description"
+                id={`${sheetId}-description`}
                 className="mt-2 text-sm leading-6 text-neutral-400"
               >
                 {description}

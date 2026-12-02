@@ -17,12 +17,11 @@ export const SearchInput = React.forwardRef<
   HTMLInputElement,
   SearchInputProps
 >(({ value, defaultValue, onChange, onClear, className, ...props }, ref) => {
-  const hasValue =
-    typeof value === "string"
-      ? value.length > 0
-      : typeof defaultValue === "string"
-        ? defaultValue.length > 0
-        : false;
+  const [internalValue, setInternalValue] = React.useState(
+    typeof defaultValue === "string" ? defaultValue : "",
+  );
+  const currentValue = value ?? internalValue;
+  const hasValue = typeof currentValue === "string" && currentValue.length > 0;
 
   return (
     <div className={cn("relative w-full", className)}>
@@ -34,9 +33,11 @@ export const SearchInput = React.forwardRef<
       <input
         ref={ref}
         type="search"
-        value={value}
-        defaultValue={defaultValue}
-        onChange={onChange}
+        value={currentValue}
+        onChange={(event) => {
+          setInternalValue(event.currentTarget.value);
+          onChange?.(event);
+        }}
         className="h-10 w-full rounded-xl border border-neutral-800 bg-neutral-950 py-2 pl-9 pr-10 text-sm text-white placeholder:text-neutral-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
         {...props}
       />
@@ -44,7 +45,10 @@ export const SearchInput = React.forwardRef<
       {hasValue && onClear && (
         <button
           type="button"
-          onClick={onClear}
+          onClick={() => {
+            setInternalValue("");
+            onClear();
+          }}
           aria-label="Clear search"
           className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >

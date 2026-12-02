@@ -124,6 +124,10 @@ const componentGroups = [
     ],
   },
   {
+    name: "Commerce",
+    items: ["PricingCard"],
+  },
+  {
     name: "Utilities",
     items: [
       "Avatar",
@@ -193,6 +197,7 @@ export default function Home() {
   const [step, setStep] = React.useState(1);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [uploadedFiles, setUploadedFiles] = React.useState<File[]>([]);
+  const [unlimitedFiles, setUnlimitedFiles] = React.useState<File[]>([]);
   const [selectedAction, setSelectedAction] = React.useState("None selected");
 
   const filteredComponents = React.useMemo(() => {
@@ -707,6 +712,7 @@ export default function Home() {
             onOpenChange={setPopoverOpen}
             trigger={<Button variant="outline">Open Popover</Button>}
             align="left"
+            label="Quick settings"
           >
             <div className="w-64 space-y-3">
               <div className="font-semibold text-white">Quick settings</div>
@@ -869,7 +875,7 @@ export default function Home() {
           <div className="grid gap-4 md:grid-cols-3">
             <StatCard
               title="Components"
-              value={41}
+              value={40}
               description="Production-ready building blocks"
               trend={12}
               trendLabel="vs last build"
@@ -909,7 +915,7 @@ export default function Home() {
               {
                 id: "2",
                 title: "Component library built",
-                description: "41 reusable components implemented.",
+                description: "40 reusable components implemented.",
                 date: "Step 2",
                 status: "success",
                 icon: <Layers3 size={14} />,
@@ -971,11 +977,11 @@ export function Example() {
         return (
           <div className="flex flex-wrap items-center gap-3">
             <code className="rounded-lg border border-white/10 bg-black/30 px-4 py-3 text-sm text-zinc-300">
-              npm install pro-ui-kit
+              npm install clsx tailwind-merge framer-motion lucide-react && npm install -D tailwindcss postcss autoprefixer
             </code>
             <CopyButton
               value="npm install pro-ui-kit"
-              label="Copy command"
+              label="Copy dependencies"
             />
           </div>
         );
@@ -1009,6 +1015,22 @@ export function Example() {
                 : `${uploadedFiles.length} file(s) selected: ${uploadedFiles
                     .map((file) => file.name)
                     .join(", ")}`}
+            </div>
+            <div data-testid="fileupload-unlimited" className="space-y-3 rounded-xl border border-white/10 p-4">
+              <p className="text-sm font-medium text-zinc-200">Unlimited size example (maxSize=0)</p>
+              <FileUpload
+                accept=".png,.jpg,.jpeg,.svg"
+                multiple
+                maxSize={0}
+                onFilesChange={setUnlimitedFiles}
+              />
+              <p className="text-sm text-zinc-400">
+                {unlimitedFiles.length === 0
+                  ? "No unlimited-size files selected."
+                  : `${unlimitedFiles.length} unlimited-size file(s) selected: ${unlimitedFiles
+                      .map((file) => file.name)
+                      .join(", ")}`}
+              </p>
             </div>
           </div>
         );
@@ -1049,7 +1071,7 @@ export function Example() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onClear={() => setSearch("")}
-              placeholder="Search all 41 components..."
+              placeholder="Search all 40 components..."
             />
             <p className="text-sm text-zinc-400">
               Showing {filteredComponents.length} of {allComponents.length} components.
@@ -1116,7 +1138,7 @@ export function Example() {
             description="The complete production-ready React component library."
             popular
             features={[
-              "41 production-ready components",
+              "40 production-ready components",
               "TypeScript source",
               "Tailwind CSS",
               "Commercial-ready architecture",
@@ -1181,7 +1203,7 @@ export function Example() {
           </div>
 
           <div className="mx-auto max-w-4xl text-center">
-            <Badge variant="danger">41 production-ready components</Badge>
+            <Badge variant="danger">40 production-ready components</Badge>
 
             <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
               Build faster.
@@ -1341,6 +1363,7 @@ export function Example() {
                     Kbd: "Keyboard shortcut presentation.",
                     SearchInput: "Search field with clear behavior.",
                     CommandMenu: "Keyboard-friendly command launcher.",
+                    PricingCard: "Pricing plan card with feature list and optional action.",
                   };
 
                   return (
@@ -1385,7 +1408,7 @@ export function Example() {
               description="Everything you need to build polished React interfaces."
               popular
               features={[
-                "41 production-ready components",
+                "40 production-ready components",
                 "TypeScript source",
                 "Tailwind CSS",
                 "Reusable component architecture",
@@ -1412,7 +1435,7 @@ export function Example() {
       <footer className="border-t border-white/10 py-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>PRO UI KIT</div>
-          <div>41 components · React · TypeScript · Tailwind</div>
+          <div>40 components · React · TypeScript · Tailwind</div>
         </div>
       </footer>
 

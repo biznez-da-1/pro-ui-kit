@@ -21,12 +21,44 @@ export function Dialog({
   children,
   className,
 }: DialogProps) {
+  const dialogId = React.useId();
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (!open) return;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const container = dialogRef.current;
+    const getFocusable = () => Array.from(
+      container?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    );
+
+    getFocusable()[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !container) return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        container.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
@@ -38,6 +70,7 @@ export function Dialog({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
@@ -48,8 +81,8 @@ export function Dialog({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? "dialog-title" : undefined}
-      aria-describedby={description ? "dialog-description" : undefined}
+      aria-labelledby={title ? `${dialogId}-title` : undefined}
+      aria-describedby={description ? `${dialogId}-description` : undefined}
     >
       <button
         type="button"
@@ -59,6 +92,8 @@ export function Dialog({
       />
 
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={cn(
           "relative z-10 w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl",
           className,
@@ -77,7 +112,7 @@ export function Dialog({
           <div className="mb-5 pr-10">
             {title && (
               <h2
-                id="dialog-title"
+                id={`${dialogId}-title`}
                 className="text-xl font-semibold text-white"
               >
                 {title}
@@ -86,7 +121,7 @@ export function Dialog({
 
             {description && (
               <p
-                id="dialog-description"
+                id={`${dialogId}-description`}
                 className="mt-2 text-sm leading-6 text-neutral-400"
               >
                 {description}

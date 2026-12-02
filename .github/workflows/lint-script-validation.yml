@@ -7,6 +7,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - "src/**"
+      - "scripts/**"
+      - "docs/**"
       - ".github/workflows/lint-script-validation.yml"
   push:
     branches: [main]
@@ -30,3 +32,218 @@ jobs:
         run: npx tsc --noEmit
       - name: Production build
         run: npm run build
+      - name: Validate package generator syntax
+        run: node --check scripts/build-product-package.mjs
+      - name: Generate customer source package
+        run: npm run product:package
+      - name: Verify generated package contents
+        run: |
+          component_count=$(find dist/pro-ui-kit-source/src/components/ui -maxdepth 1 -name "*.tsx" | wc -l)
+          test "$component_count" -eq 39
+          test -f dist/pro-ui-kit-source/src/components/ui/index.ts
+          test -f dist/pro-ui-kit-source/docs/COMPONENTS.md
+          grep -q '"./components/ui"' docs/COMPONENTS.md
+          grep -q '"../src/components/ui"' docs/COMPONENTS.md
+          export_count=$(grep -c '^export \* from "\./' dist/pro-ui-kit-source/src/components/ui/index.ts)
+          test "$export_count" -eq 39
+          if test -f dist/pro-ui-kit-source/src/components/ui/FileUpload.tsx || grep -q 'FileUpload' dist/pro-ui-kit-source/src/components/ui/index.ts || grep -qE '^[[:space:]]*[-*][[:space:]]+\*\*FileUpload\*\*' dist/pro-ui-kit-source/docs/COMPONENTS.md; then
+            echo "FileUpload must be excluded from the customer package"
+            exit 1
+          fi
+          if grep -R -n 'from "@/lib/cn"' dist/pro-ui-kit-source/src/components/ui; then
+            echo "Unrewritten repository alias found in generated package"
+            exit 1
+          fi
+      - name: Install and type-check generated package
+        run: |
+          cd dist/pro-ui-kit-source
+          npm install --no-audit --no-fund
+          npm run typecheck
+      - name: Inventory exact generated-package dependency licenses
+        run: cd dist/pro-ui-kit-source && node ../../scripts/check-third-party-licenses.mjs ../../dist/third-party-license-inventory.json
+      - name: Verify license inventory report
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const report = JSON.parse(fs.readFileSync("dist/third-party-license-inventory.json", "utf8"));
+          if (!report.installedPackageCount || !Array.isArray(report.entries) || report.entries.length !== report.installedPackageCount) {
+            throw new Error("License inventory report is missing or incomplete");
+          }
+          console.log("Verified " + report.installedPackageCount + " installed package records; unresolved: " + report.unresolvedCount);
+          NODE
+      - name: Preserve third-party license inventory for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: pro-ui-kit-third-party-license-inventory
+          path: dist/third-party-license-inventory.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Build generated package in a fresh Vite consumer app
+        run: |
+          consumer_dir="$(mktemp -d)"
+          mkdir -p "$consumer_dir/src"
+          cp -R dist/pro-ui-kit-source/src/components "$consumer_dir/src/"
+          mkdir -p "$consumer_dir/src/lib" "$consumer_dir/src/styles"
+          cp dist/pro-ui-kit-source/src/lib/cn.ts "$consumer_dir/src/lib/cn.ts"
+          cp dist/pro-ui-kit-source/src/styles/tailwind.css "$consumer_dir/src/styles/tailwind.css"
+          cd "$consumer_dir"
+          npm init -y
+          npm install --no-audit --no-fund react@^18 react-dom@^18 clsx tailwind-merge framer-motion lucide-react
+          npm install --no-audit --no-fund --save-dev vite@^6 @vitejs/plugin-react@^4 rollup@4.69.1 typescript@^5 @types/react@^18 @types/react-dom@^18 tailwindcss@^3 postcss autoprefixer
+          cat > index.html <<'EOF'
+          <!doctype html>
+          <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Consumer smoke test</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+          EOF
+          cat > vite.config.ts <<'EOF'
+          import { defineConfig } from "vite";
+          import react from "@vitejs/plugin-react";
+          export default defineConfig({ plugins: [react()] });
+          EOF
+          cat > tailwind.config.js <<'EOF'
+          module.exports = { content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"], theme: { extend: {} }, plugins: [] };
+          EOF
+          cat > postcss.config.js <<'EOF'
+          module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } };
+          EOF
+          cat > src/main.tsx <<'EOF'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./styles/tailwind.css";
+          import App from "./App";
+          createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+          EOF
+          cat > src/App.tsx <<'EOF'
+          import * as UI from "./components/ui";
+          export default function App() {
+            const count = Object.keys(UI).length;
+            if (!UI.Button || !UI.Tabs || !UI.Input || !UI.Dialog || count < 39) throw new Error(`Customer component barrel is missing expected exports; found ${count}`);
+            return <main className="p-8"><h1>Pro UI Kit consumer smoke test</h1><p>{count} component exports bundled.</p></main>;
+          }
+          EOF
+          npx vite build
+
+      - name: Build generated package in a fresh Next.js App Router consumer
+        run: |
+          consumer_dir="$(mktemp -d)"
+          mkdir -p "$consumer_dir/app" "$consumer_dir/src"
+          cp -R dist/pro-ui-kit-source/src/components "$consumer_dir/src/"
+          mkdir -p "$consumer_dir/src/lib"
+          cp dist/pro-ui-kit-source/src/lib/cn.ts "$consumer_dir/src/lib/cn.ts"
+          cd "$consumer_dir"
+          npm init -y
+          npm install --no-audit --no-fund next@14 react@18 react-dom@18 clsx tailwind-merge framer-motion lucide-react
+          npm install --no-audit --no-fund --save-dev typescript@5 @types/react@18 @types/node@20 tailwindcss@3 postcss autoprefixer
+          cat > tsconfig.json <<'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2017",
+              "lib": ["dom", "dom.iterable", "esnext"],
+              "allowJs": true,
+              "skipLibCheck": true,
+              "strict": true,
+              "noEmit": true,
+              "esModuleInterop": true,
+              "module": "esnext",
+              "moduleResolution": "bundler",
+              "resolveJsonModule": true,
+              "isolatedModules": true,
+              "jsx": "preserve",
+              "incremental": true,
+              "plugins": [{ "name": "next" }]
+            },
+            "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+            "exclude": ["node_modules"]
+          }
+          EOF
+          cat > next.config.mjs <<'EOF'
+          /** @type {import('next').NextConfig} */
+          const nextConfig = {};
+          export default nextConfig;
+          EOF
+          cat > postcss.config.mjs <<'EOF'
+          export default {
+            plugins: {
+              tailwindcss: {},
+              autoprefixer: {},
+            },
+          };
+          EOF
+          cat > tailwind.config.js <<'EOF'
+          module.exports = {
+            content: ["./app/**/*.{js,ts,jsx,tsx}", "./src/**/*.{js,ts,jsx,tsx}"],
+            theme: { extend: {} },
+            plugins: [],
+          };
+          EOF
+          cat > app/globals.css <<'EOF'
+          @tailwind base;
+          @tailwind components;
+          @tailwind utilities;
+          EOF
+          cat > app/layout.tsx <<'EOF'
+          import "./globals.css";
+
+          export default function RootLayout({ children }: { children: React.ReactNode }) {
+            return (
+              <html lang="en">
+                <body>{children}</body>
+              </html>
+            );
+          }
+          EOF
+          cat > app/page.tsx <<'EOF'
+          "use client";
+
+          import * as UI from "../src/components/ui";
+
+          export default function HomePage() {
+            const componentCount = Object.keys(UI).length;
+            if (!UI.Button || !UI.Tabs || !UI.Input || !UI.Dialog || componentCount < 39) {
+              throw new Error(`Customer component barrel is missing expected exports; found ${componentCount}`);
+            }
+
+            return (
+              <main className="p-8">
+                <h1>Next.js App Router consumer smoke test</h1>
+                <p>{componentCount} component exports loaded.</p>
+                <UI.Button>Consumer button</UI.Button>
+                <UI.Tabs
+                  tabs={[
+                    { id: "one", label: "One", content: <p>First tab content</p> },
+                    { id: "two", label: "Two", content: <p>Second tab content</p> },
+                  ]}
+                />
+              </main>
+            );
+          }
+          EOF
+          touch next-env.d.ts
+          npm pkg set scripts.build="next build"
+          npm run build
+
+      - name: Build and verify ZIP preview
+        run: |
+          npm run product:zip
+          unzip -t dist/pro-ui-kit-v1-preview.zip
+          (cd dist && sha256sum -c pro-ui-kit-v1-preview.zip.sha256)
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          import fs from "node:fs";
+          const archive = "dist/pro-ui-kit-v1-preview.zip";
+          const entries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" }).trim().split("\n");
+          if (entries.some((entry) => entry.split("/").some((part) => part === "node_modules" || part.startsWith(".")))) {
+            throw new Error("ZIP contains node_modules or hidden files");
+          }
+          const componentPrefix = "pro-ui-kit-v1-preview/src/components/ui/";
+          const components = entries.filter((entry) => entry.startsWith(componentPrefix) && entry.endsWith(".tsx") && !entry.slice(componentPrefix.length).includes("/"));
+          if (components.length !== 39) throw new Error("Expected 39 customer component source files, found " + components.length);
+          if (!entries.includes("pro-ui-kit-v1-preview/RELEASE-BLOCKER.txt")) throw new Error("Missing release blocker notice");
+          if (!entries.includes("pro-ui-kit-v1-preview/THIRD-PARTY-NOTICES.md")) throw new Error("Missing third-party notices");
+          const notices = fs.readFileSync("dist/pro-ui-kit-source/THIRD-PARTY-NOTICES.md", "utf8");
+          if (!notices.includes("Copyright (c) 2026 Marvin Kaunda") || !notices.includes("MIT License")) throw new Error("Third-party MIT notice is incomplete");
+          const bytes = fs.readFileSync(archive);
+          if (bytes.readUInt32LE(0) !== 0x04034b50) throw new Error("Invalid ZIP local header");
+          if (!fs.existsSync(archive + ".sha256")) throw new Error("Missing SHA-256 manifest");
+          if (!fs.readFileSync("dist/pro-ui-kit-source/RELEASE-BLOCKER.txt", "utf8").includes("NOT AUTHORIZED FOR SALE")) throw new Error("Missing release blocker notice");
+          console.log("ZIP preview verified", bytes.length, "bytes; 39 customer components; no dependencies bundled");
+          NODE

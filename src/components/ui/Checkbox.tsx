@@ -48,6 +48,7 @@ export const Checkbox = React.forwardRef<
             peer-focus-visible:ring-indigo-500
             peer-focus-visible:ring-offset-2
             peer-focus-visible:ring-offset-neutral-950
+            peer-checked:[&>svg]:opacity-100
             peer-disabled:cursor-not-allowed
             peer-disabled:opacity-50
           "
@@ -59,7 +60,6 @@ export const Checkbox = React.forwardRef<
               text-white
               opacity-0
               transition-opacity
-              peer-checked:opacity-100
             "
             aria-hidden="true"
           />

@@ -1,6 +1,22 @@
 # Component Catalog
 
-This list reflects the exports currently present in `src/components/ui/index.ts`. Component APIs should be confirmed from their source files before use; examples in this guide are illustrative.
+Pro UI Kit includes 40 editable React components. Copy `src/components/ui` and `src/lib/cn.ts` into your application, preserving the folder structure. All components are exported from `src/components/ui/index.ts`.
+
+## Import path
+
+From a file located at `src/App.tsx`, use:
+
+```tsx
+import { Button, Card, CardContent, CardHeader, CardTitle } from "./components/ui";
+```
+
+From a Next.js App Router page located at `app/page.tsx`, when the components are copied to `src/components/ui`, use:
+
+```tsx
+import { Button } from "../src/components/ui";
+```
+
+Adjust the relative path if you place the copied source elsewhere. You may instead configure the common `@/*` TypeScript path alias and import from `@/components/ui`.
 
 ## Actions and controls
 
@@ -60,7 +76,7 @@ This list reflects the exports currently present in `src/components/ui/index.ts`
 ## Example: Button
 
 ```tsx
-import { Button } from "@/components/ui";
+import { Button } from "./components/ui";
 
 export function ButtonExample() {
   return (
@@ -85,7 +101,7 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "@/components/ui";
+} from "./components/ui";
 
 export function CardExample() {
   return (
@@ -101,6 +117,8 @@ export function CardExample() {
 }
 ```
 
-## Exports
+## Dependency notes
 
-All listed components are re-exported by `src/components/ui/index.ts`. Use that barrel import or import from a component file directly. Some components may require additional props or supporting dependencies; inspect the source and TypeScript types before relying on a particular API.
+The source package declares React, clsx, tailwind-merge, framer-motion, and lucide-react as runtime dependencies. Install the dependencies listed in the package README. Components using animation or icons rely on Framer Motion and Lucide React respectively. Tailwind CSS v3 is required for the supplied utility-class styling.
+
+Component APIs can vary. Use the TypeScript definitions in each component source file as the authoritative prop reference. This catalog is a quick-start index, not a replacement for those types.

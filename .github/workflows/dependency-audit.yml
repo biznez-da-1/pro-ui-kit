@@ -1,0 +1,114 @@
+name: Scheduled Dependency Audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 8 * * 1"
+  pull_request:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/dependency-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Read-only npm dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Capture full and production dependency audits
+        shell: bash
+        run: |
+          mkdir -p dependency-audit
+          set +e
+          npm audit --json > dependency-audit/full.json
+          full_exit=$?
+          npm audit --omit=dev --json > dependency-audit/production.json
+          production_exit=$?
+          set -e
+          echo "Full npm audit exit code: $full_exit"
+          echo "Production npm audit exit code: $production_exit"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const load = (path) => {
+            try {
+              return JSON.parse(fs.readFileSync(path, "utf8"));
+            } catch (error) {
+              console.error(`Could not parse ${path}:`, error.message);
+              process.exitCode = 1;
+              return {};
+            }
+          };
+
+          const reports = [
+            ["Full dependency tree", load("dependency-audit/full.json")],
+            ["Production dependencies only", load("dependency-audit/production.json")],
+          ];
+          const severities = ["info", "low", "moderate", "high", "critical"];
+          const lines = [
+            "# Dependency security audit",
+            "",
+            "This workflow is diagnostic only. Findings are reported for human review; this workflow does not update dependencies, merge pull requests, or deploy.",
+            "",
+          ];
+
+          for (const [label, report] of reports) {
+            const counts = report.metadata?.vulnerabilities;
+            lines.push(`## ${label}`, "");
+            if (!counts) {
+              lines.push("Audit summary metadata unavailable; inspect the attached raw JSON report.", "");
+              continue;
+            }
+            for (const severity of severities) {
+              lines.push(`- ${severity}: ${counts[severity] ?? 0}`);
+            }
+            lines.push(`- total: ${counts.total ?? 0}`, "");
+            for (const [name, finding] of Object.entries(report.vulnerabilities ?? {})) {
+              lines.push(`### ${name}`, "");
+              lines.push(`- Severity: ${finding.severity}`);
+              lines.push(`- Direct dependency: ${finding.isDirect}`);
+              lines.push(`- Affected range: ${finding.range}`);
+              lines.push(`- Fix available: ${JSON.stringify(finding.fixAvailable)}`);
+              for (const advisory of finding.via ?? []) {
+                if (typeof advisory === "object") {
+                  lines.push(`- Advisory: ${advisory.title ?? "Untitled"} — ${advisory.url ?? "URL unavailable"}`);
+                }
+              }
+              lines.push("");
+            }
+          }
+
+          const summary = lines.join("\n");
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+          console.log(summary);
+          NODE
+
+      - name: Upload raw audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-${{ github.run_number }}
+          path: dependency-audit/
+          if-no-files-found: warn
+          retention-days: 14
