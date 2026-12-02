@@ -16,6 +16,21 @@ try {
 
   await page.getByRole("heading", { name: /Build faster/i }).waitFor();
 
+  // Every exported component must have a rendered showcase section with content.
+  const showcaseSections = page.locator("#components section[id^='component-']");
+  const showcaseSectionCount = await showcaseSections.count();
+  if (showcaseSectionCount !== 40) {
+    throw new Error(`Expected 40 rendered component sections, found ${showcaseSectionCount}`);
+  }
+  for (let index = 0; index < showcaseSectionCount; index += 1) {
+    const section = showcaseSections.nth(index);
+    const sectionId = await section.getAttribute("id");
+    const sectionText = (await section.innerText()).trim();
+    if (!sectionId || !sectionText) {
+      throw new Error(`Showcase section at index ${index} is missing an id or rendered content`);
+    }
+  }
+
   const nestedInteractive = await page.locator(
     "button button, button a, a button, a a, button input, button select, button textarea, [role=button] button",
   ).count();
