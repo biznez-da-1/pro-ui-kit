@@ -884,31 +884,30 @@ export default function Home() {
 
       case "StatCard":
         return (
-          <div className="grid gap-4 md:grid-cols-3">
-            <StatCard
-              title="Components"
-              value={40}
-              description="Production-ready building blocks"
-              trend={12}
-              trendLabel="vs last build"
-              icon={<Layers3 size={18} />}
-            />
-            <StatCard
-              title="Downloads"
-              value="2,481"
-              description="This month"
-              trend={24}
-              trendLabel="growth"
-              icon={<Download size={18} />}
-            />
-            <StatCard
-              title="Status"
-              value="Live"
-              description="All systems operational"
-              trend={1}
-              trendLabel="stable"
-              icon={<Activity size={18} />}
-            />
+          <div className="space-y-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-amber-300" role="note">
+              Illustrative demo data only — these are not live product analytics.
+            </p>
+            <div className="grid gap-4 md:grid-cols-3">
+              <StatCard
+                title="Example components"
+                value={40}
+                description="Illustrative component count"
+                icon={<Layers3 size={18} />}
+              />
+              <StatCard
+                title="Example downloads"
+                value="2,481"
+                description="Placeholder monthly total"
+                icon={<Download size={18} />}
+              />
+              <StatCard
+                title="Example status"
+                value="Sample"
+                description="Placeholder system state"
+                icon={<Activity size={18} />}
+              />
+            </div>
           </div>
         );
 
