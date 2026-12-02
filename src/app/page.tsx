@@ -1359,6 +1359,7 @@ export function Example() {
                     Kbd: "Keyboard shortcut presentation.",
                     SearchInput: "Search field with clear behavior.",
                     CommandMenu: "Keyboard-friendly command launcher.",
+                    PricingCard: "Plan and feature comparison card for showcasing product tiers.",
                   };
 
                   return (
