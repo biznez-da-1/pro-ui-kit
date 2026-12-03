@@ -48,7 +48,10 @@ export function Alert({
 
   return (
     <div
-      role="alert"
+      role={variant === "warning" || variant === "error" ? "alert" : "status"}
+      aria-live={
+        variant === "warning" || variant === "error" ? "assertive" : "polite"
+      }
       className={cn(
         "flex gap-3 rounded-2xl border p-4",
         config.className,

@@ -13,6 +13,7 @@ export const Select = React.forwardRef<
   return (
     <select
       ref={ref}
+      aria-invalid={error || undefined}
       className={cn(
         "flex h-10 w-full appearance-none rounded-xl border bg-neutral-950 px-3 py-2 text-sm text-white",
         "transition-colors duration-200",
