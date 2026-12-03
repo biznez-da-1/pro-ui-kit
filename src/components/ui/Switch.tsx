@@ -14,7 +14,17 @@ export interface SwitchProps
 export const Switch = React.forwardRef<
   HTMLInputElement,
   SwitchProps
->(({ className, label, ...props }, ref) => {
+>(
+  (
+    {
+      className,
+      label,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      ...props
+    },
+    ref,
+  ) => {
   return (
     <label className="inline-flex cursor-pointer items-center gap-3">
       <span className="relative flex h-6 w-11 shrink-0">
@@ -22,6 +32,11 @@ export const Switch = React.forwardRef<
           ref={ref}
           type="checkbox"
           role="switch"
+          aria-label={
+            ariaLabel ??
+            (label || ariaLabelledBy ? undefined : "Toggle switch")
+          }
+          aria-labelledby={ariaLabelledBy}
           className={cn(
             "peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0",
             className,
