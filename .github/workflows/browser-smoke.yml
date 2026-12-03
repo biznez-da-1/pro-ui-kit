@@ -1,0 +1,66 @@
+name: Browser Smoke Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install Playwright test runner
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build production app
+        run: npm run build
+      - name: Start app
+        run: |
+          npm run start > /tmp/next-server.log 2>&1 &
+          echo $! > /tmp/next-server.pid
+      - name: Wait for app
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/next-server.log
+          exit 1
+      - name: Browser smoke test
+        run: |
+          node --input-type=module <<'EOF'
+          import { chromium } from '@playwright/test';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage();
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          const response = await page.goto('http://127.0.0.1:3000/', { waitUntil: 'networkidle' });
+          if (!response || !response.ok()) throw new Error('Homepage failed to load');
+          const bodyText = await page.locator('body').innerText();
+          if (!bodyText.trim()) throw new Error('Homepage body is empty');
+          const title = await page.title();
+          if (!title.trim()) throw new Error('Page title is empty');
+          if (errors.length) throw new Error('Browser runtime errors: ' + errors.join('; '));
+          console.log('PASS: homepage response, visible body, title, and no uncaught page errors');
+          await browser.close();
+          EOF
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-server-log
+          path: /tmp/next-server.log
+          retention-days: 7
